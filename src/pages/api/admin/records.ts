@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/mongodb';
 import { createClerkClient } from '@clerk/astro/server';
-import { getUserRole, canAccessAdmin } from '../../../utils/roles';
+import { getUserRole, canAccessAdmin, POLE_OPTIONS } from '../../../utils/roles';
 
 function getClerk() {
   const secretKey = ((typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.CLERK_SECRET_KEY) || process.env.CLERK_SECRET_KEY);
@@ -26,13 +26,18 @@ export const GET: APIRoute = async ({ locals, cookies }) => {
       });
     }
 
+    let callerRoleInfo: { role: string; assignedPoles?: string[] } = {
+      role: 'admin',
+      assignedPoles: POLE_OPTIONS.map(p => p.id)
+    };
+
     if (!isSecretBypass && callerId) {
       const clerk = getClerk();
       const caller = await clerk.users.getUser(callerId);
       const callerEmail = (caller.emailAddresses.find((e: any) => e.id === caller.primaryEmailAddressId)?.emailAddress
         || caller.emailAddresses[0]?.emailAddress || '').toLowerCase();
 
-      const callerRoleInfo = await getUserRole(callerEmail, callerId);
+      callerRoleInfo = await getUserRole(callerEmail, callerId);
       if (!canAccessAdmin(callerRoleInfo.role)) {
         return new Response(JSON.stringify({
           success: false,
@@ -60,7 +65,7 @@ export const GET: APIRoute = async ({ locals, cookies }) => {
     return new Response(JSON.stringify({
       success: true,
       callerRole: callerRoleInfo.role,
-      assignedPoles: callerRoleInfo.assignedPoles,
+      assignedPoles: callerRoleInfo.assignedPoles || [],
       data: {
         orders,
         repairRequests,

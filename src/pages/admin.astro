@@ -73,6 +73,21 @@ if (isSecretValid) {
   if (!userFullName) userFullName = 'Super Admin (Accès Secret)';
   if (!userEmail) userEmail = 'admin-secret@bcps.ci';
 }
+
+// Simulateur de rôle : aperçu de l'interface selon chaque rôle.
+// Uniquement disponible pendant une session secrète (jamais pour un compte Clerk réel).
+type SimRole = 'admin' | 'poles' | 'vip' | 'clients';
+const simCookie = Astro.cookies.get('admin_sim_role')?.value as SimRole | undefined;
+const simRole: SimRole | null =
+  isSecretValid && simCookie && simCookie in ROLE_DEFINITIONS && simCookie !== 'admin' ? simCookie : null;
+
+if (simRole) {
+  userRole = simRole;
+  roleMeta = ROLE_DEFINITIONS[simRole];
+  hasAdminAccess = canAccessAdmin(simRole);
+  canEditRoles = canManageRoles(simRole);
+  assignedPoles = simRole === 'poles' ? POLE_OPTIONS.slice(0, 2).map(p => p.id) : [];
+}
 ---
 
 <Layout title="Administration | Business Center Prestige Services">
@@ -176,7 +191,10 @@ if (isSecretValid) {
                   </svg>
                 </div>
                 <div>
-                  <h1 class="admin-heading">Console d'Administration Globale</h1>
+                  <h1 class="admin-heading">
+                    <span class="heading-full">Console d'Administration Globale</span>
+                    <span class="heading-compact">Console Admin</span>
+                  </h1>
                   <p class="admin-tag">Business Center Prestige Services • Super U Deux Plateaux</p>
                 </div>
               </a>
@@ -234,41 +252,41 @@ if (isSecretValid) {
       <aside class="admin-nav-sidebar">
         <div class="sidebar-sticky-box">
           <span class="sidebar-title">Sections du Site</span>
-          <nav class="sidebar-menu">
-            <a href="#sec-orders" class="sidebar-link active">
+          <nav class="sidebar-menu" aria-label="Navigation rapide par sections">
+            <a href="#sec-orders" class="sidebar-link active" title="0. Commandes & Leads" aria-label="0. Commandes & Leads">
               <span class="link-icon">📊</span>
               <span>0. Commandes & Leads</span>
             </a>
-            <a href="#sec-general" class="sidebar-link">
+            <a href="#sec-general" class="sidebar-link" title="1. Informations Générales" aria-label="1. Informations Générales">
               <span class="link-icon">🏛️</span>
               <span>1. Informations Générales</span>
             </a>
-            <a href="#sec-services" class="sidebar-link">
+            <a href="#sec-services" class="sidebar-link" title="2. Les 5 Pôles & Fonds" aria-label="2. Les 5 Pôles & Fonds">
               <span class="link-icon">🌟</span>
               <span>2. Les 5 Pôles & Fonds</span>
             </a>
-            <a href="#sec-seasons" class="sidebar-link">
+            <a href="#sec-seasons" class="sidebar-link" title="3. Vitrine Événementielle" aria-label="3. Vitrine Événementielle">
               <span class="link-icon">🎪</span>
               <span>3. Vitrine Événementielle</span>
             </a>
-            <a href="#sec-pricing" class="sidebar-link">
+            <a href="#sec-pricing" class="sidebar-link" title="4. Tarifs & Formules" aria-label="4. Tarifs & Formules">
               <span class="link-icon">🏷️</span>
               <span>4. Tarifs & Formules</span>
             </a>
-            <a href="#sec-boutique" class="sidebar-link">
+            <a href="#sec-boutique" class="sidebar-link" title="5. Boutique E-Commerce" aria-label="5. Boutique E-Commerce">
               <span class="link-icon">🛍️</span>
               <span>5. Boutique E-Commerce</span>
             </a>
-            <a href="#sec-yango" class="sidebar-link">
+            <a href="#sec-yango" class="sidebar-link" title="6. Coursier Yango & Zones" aria-label="6. Coursier Yango & Zones">
               <span class="link-icon">🛵</span>
               <span>6. Coursier Yango & Zones</span>
             </a>
-            <a href="#sec-wave" class="sidebar-link">
+            <a href="#sec-wave" class="sidebar-link" title="7. Paramètres Wave" aria-label="7. Paramètres Wave">
               <span class="link-icon">💙</span>
               <span>7. Paramètres Wave</span>
             </a>
             {canEditRoles && (
-              <a href="#sec-roles" class="sidebar-link">
+              <a href="#sec-roles" class="sidebar-link" title="8. Rôles & Accès (Clerk)" aria-label="8. Rôles & Accès (Clerk)">
                 <span class="link-icon">🛡️</span>
                 <span>8. Rôles & Accès (Clerk)</span>
               </a>
@@ -1106,6 +1124,44 @@ if (isSecretValid) {
     </div>
     </div>
     )}
+
+    {isSecretValid && (
+      <!-- SIMULATEUR DE RÔLE (aperçu UI — session secrète uniquement) -->
+      <div class="role-sim" id="role-sim">
+        <button
+          type="button"
+          class="role-sim-toggle"
+          id="role-sim-toggle"
+          aria-expanded="false"
+          aria-controls="role-sim-panel"
+          title="Simuler un autre rôle pour prévisualiser l'interface"
+        >
+          <span class="role-sim-icon" aria-hidden="true">🎭</span>
+          <span class="role-sim-label">Vue : {roleMeta.label}</span>
+        </button>
+        <div class="role-sim-panel" id="role-sim-panel" role="menu" hidden>
+          <p class="role-sim-title">
+            Simulateur de rôle
+            <small>Aperçu de l'interface uniquement — les droits réels ne changent pas.</small>
+          </p>
+          {Object.values(ROLE_DEFINITIONS).map((r) => (
+            <button
+              type="button"
+              class={`role-sim-option ${r.id === userRole ? 'is-current' : ''}`}
+              data-sim-role={r.id}
+              role="menuitemradio"
+              aria-checked={r.id === userRole ? 'true' : 'false'}
+            >
+              <span class="role-sim-option-icon" aria-hidden="true">{r.icon}</span>
+              <span class="role-sim-option-texts">
+                <strong>{r.label}</strong>
+                <small>{r.id === 'admin' ? 'Vue réelle (accès total)' : r.description}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
   </div>
 </Layout>
 
@@ -1446,6 +1502,14 @@ if (isSecretValid) {
     line-height: 1.2;
   }
 
+  .heading-compact {
+    display: none;
+  }
+
+  .heading-full {
+    display: inline;
+  }
+
   .admin-tag {
     font-size: 0.76rem;
     color: var(--gold-400);
@@ -1678,17 +1742,15 @@ if (isSecretValid) {
     border-radius: var(--radius-lg);
     margin-bottom: 1.5rem;
     backdrop-filter: blur(12px);
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     -webkit-overflow-scrolling: touch;
   }
 
   .admin-stepper-bar::-webkit-scrollbar {
-    height: 4px;
-  }
-
-  .admin-stepper-bar::-webkit-scrollbar-thumb {
-    background: rgba(212, 175, 55, 0.3);
-    border-radius: 4px;
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   .stepper-step {
@@ -3016,6 +3078,611 @@ if (isSecretValid) {
   }
 </style>
 
+<style is:global>
+  /* =====================================================================
+     ADMIN — COUCHE RESPONSIVE (mobile-first UX) + SIMULATEUR DE RÔLE
+     Non scopé volontairement : une grande partie du DOM admin est générée
+     en JS (cartes de commandes, lignes de rôles) et ne reçoit donc jamais
+     l'attribut de scope d'Astro. Tout est préfixé .admin-page-container.
+     ===================================================================== */
+
+  .admin-page-container {
+    overflow-x: clip;
+    --adm-topbar-h: 58px;
+  }
+
+  /* Cause racine du débordement : une colonne 1fr s'étire jusqu'à son
+     min-content (barre d'onglets en nowrap). minmax(0, 1fr) l'en empêche. */
+  .admin-page-container .admin-main-layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .admin-page-container .admin-content-area,
+  .admin-page-container .global-admin-form,
+  .admin-page-container .admin-card-section,
+  .admin-page-container .field-item {
+    min-width: 0;
+  }
+
+  /* ------------------------- Simulateur de rôle ------------------------ */
+  .admin-page-container .role-sim {
+    position: fixed;
+    left: 0.9rem;
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    z-index: 1001;
+  }
+  .admin-page-container .role-sim-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 0.95rem 0.5rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(8, 18, 36, 0.94);
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    color: var(--gold-300);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(212, 175, 55, 0.18);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .admin-page-container .role-sim-toggle:hover,
+  .admin-page-container .role-sim-toggle[aria-expanded='true'] {
+    transform: translateY(-2px);
+    border-color: var(--gold-400);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(212, 175, 55, 0.3);
+  }
+  .admin-page-container .role-sim-icon { font-size: 1.1rem; line-height: 1; }
+  .admin-page-container .role-sim-panel {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 0.6rem);
+    width: min(340px, calc(100vw - 1.8rem));
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.65rem;
+    border-radius: 18px;
+    background: rgba(7, 16, 32, 0.97);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 30px rgba(212, 175, 55, 0.12);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    animation: roleSimPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: bottom left;
+  }
+  .admin-page-container .role-sim-panel[hidden] { display: none; }
+  @keyframes roleSimPop {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .admin-page-container .role-sim-title {
+    margin: 0.1rem 0.35rem 0.3rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--gold-300);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .admin-page-container .role-sim-title small {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ivory-muted);
+  }
+  .admin-page-container .role-sim-option {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .admin-page-container .role-sim-option:hover { background: rgba(212, 175, 55, 0.1); border-color: rgba(212, 175, 55, 0.4); }
+  .admin-page-container .role-sim-option.is-current {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.06));
+    border-color: var(--gold-400);
+  }
+  .admin-page-container .role-sim-option-icon { font-size: 1.35rem; flex-shrink: 0; }
+  .admin-page-container .role-sim-option-texts { display: flex; flex-direction: column; min-width: 0; }
+  .admin-page-container .role-sim-option-texts strong { font-size: 0.85rem; }
+  .admin-page-container .role-sim-option-texts small {
+    font-size: 0.7rem;
+    line-height: 1.35;
+    color: var(--ivory-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ============================ TABLETTE ≤ 1024 ============================ */
+  @media (max-width: 1024px) {
+    /* --- Topbar compacte --- */
+    .admin-page-container .admin-topbar { padding: 0.5rem 0; }
+    .admin-page-container .admin-topbar-inner { gap: 0.6rem; flex-wrap: nowrap; min-height: 40px; }
+    .admin-page-container .admin-brand { flex: 1 1 auto; min-width: 0; }
+    .admin-page-container .admin-logo-link { gap: 0.6rem; min-width: 0; }
+    .admin-page-container .admin-logo-link > div:last-child { min-width: 0; }
+    .admin-page-container .admin-crest { width: 38px; height: 38px; }
+    .admin-page-container .admin-heading {
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .admin-page-container .admin-tag {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.7rem;
+    }
+    .admin-page-container .admin-topbar-actions { gap: 0.45rem; flex-shrink: 0; }
+    .admin-page-container .db-status-pill { padding: 0.55rem; gap: 0; }
+    .admin-page-container .db-status-pill span:not(.status-dot-pulse) { display: none; }
+    .admin-page-container .admin-topbar-profile { padding: 0.25rem; }
+    .admin-page-container .topbar-user-texts { display: none; }
+    .admin-page-container .admin-topbar-actions .btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 12px;
+    }
+    .admin-page-container .admin-topbar-actions .btn span { display: none; }
+
+    /* --- Mise en page : sidebar -> carte d'outils en bas de page --- */
+    .admin-page-container {
+      padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .admin-page-container .admin-main-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      margin-top: 0.75rem;
+    }
+    .admin-page-container .admin-nav-sidebar {
+      order: 2;
+      position: static;
+      width: 100%;
+      min-width: 0;
+      margin: 1.5rem 0 0;
+      height: auto;
+    }
+    .admin-page-container .sidebar-sticky-box {
+      position: static;
+      width: 100%;
+      max-height: none;
+      padding: 1rem;
+      gap: 0.75rem;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transform: none !important;
+      filter: none !important;
+      box-shadow: none;
+      background: rgba(10, 26, 52, 0.6);
+    }
+    .admin-page-container .sidebar-title { display: none; }
+
+    /* Dock d'icônes fixé en bas à gauche sur tablette et mobile (sans texte, juste l'icône) */
+    .admin-page-container .sidebar-menu {
+      display: flex !important;
+      position: fixed !important;
+      left: 0.75rem !important;
+      bottom: calc(4.65rem + env(safe-area-inset-bottom, 0px)) !important;
+      z-index: 998 !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 0.35rem !important;
+      padding: 0.35rem 0.5rem !important;
+      max-width: calc(100vw - 1.5rem) !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      background: rgba(6, 16, 34, 0.92) !important;
+      border: 1px solid rgba(212, 175, 55, 0.45) !important;
+      border-radius: 999px !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 16px rgba(212, 175, 55, 0.2) !important;
+      -webkit-overflow-scrolling: touch !important;
+      scroll-behavior: smooth !important;
+      touch-action: pan-x !important;
+    }
+    .admin-page-container .sidebar-menu::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    .admin-page-container .sidebar-link {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      border-radius: 50% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: var(--ivory) !important;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+      flex-shrink: 0 !important;
+      text-decoration: none !important;
+    }
+    .admin-page-container .sidebar-link span:not(.link-icon) {
+      display: none !important;
+    }
+    .admin-page-container .sidebar-link .link-icon {
+      font-size: 1.18rem !important;
+      line-height: 1 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin: 0 !important;
+    }
+    .admin-page-container .sidebar-link:hover:not(.active) {
+      background: rgba(212, 175, 55, 0.22) !important;
+      border-color: rgba(212, 175, 55, 0.5) !important;
+      transform: translateY(-2px) !important;
+    }
+    .admin-page-container .sidebar-link.active {
+      background: linear-gradient(135deg, #d4af37, #f7df79) !important;
+      border-color: #ffe082 !important;
+      color: #060e1a !important;
+      transform: scale(1.1) !important;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.55), 0 0 10px rgba(255, 224, 130, 0.4) !important;
+    }
+    .admin-page-container .sidebar-link:active {
+      transform: scale(0.95) !important;
+    }
+
+    /* Simulateur de rôle (session test) placé au-dessus du dock avec espace de respiration */
+    .admin-page-container .role-sim {
+      left: 0.75rem !important;
+      bottom: calc(9.2rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .admin-page-container .sidebar-tools-box {
+      display: flex;
+      border-top: 0;
+      padding-top: 0;
+    }
+    .admin-page-container .sidebar-tool-btn,
+    .admin-page-container .sidebar-reset-btn { min-height: 44px; display: flex; align-items: center; }
+
+    /* --- Navigation par étapes : barre collante, scroll fluide sans scrollbar visible --- */
+    .admin-page-container .admin-stepper-bar {
+      position: sticky;
+      top: var(--adm-topbar-h);
+      z-index: 90;
+      gap: 0.4rem;
+      padding: 0.45rem 0.6rem;
+      margin-bottom: 1rem;
+      border-radius: 16px;
+      background: rgba(8, 18, 36, 0.95);
+      scroll-snap-type: x proximity;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .admin-page-container .admin-stepper-bar::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    .admin-page-container .stepper-step {
+      flex: 0 0 auto;
+      min-height: 42px;
+      padding: 0.5rem 0.9rem;
+      scroll-snap-align: center;
+    }
+  }
+
+  /* ============================= MOBILE ≤ 640 ============================= */
+  @media (max-width: 640px) {
+    .admin-page-container {
+      --adm-topbar-h: 57px;
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .admin-page-container .heading-full { display: none; }
+    .admin-page-container .heading-compact { display: inline; }
+    .admin-page-container .admin-heading { font-size: 0.95rem; }
+    .admin-page-container .admin-tag { display: none; }
+    .admin-page-container .topbar-user-name { display: none; }
+    .admin-page-container #admin-page-save-btn { display: none; } /* la barre basse fait foi */
+
+    /* --- Sections --- */
+    .admin-page-container .admin-card-section { padding: 1.05rem; border-radius: 18px; }
+    .admin-page-container .section-card-head {
+      gap: 0.8rem;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.1rem;
+      align-items: flex-start;
+    }
+    .admin-page-container .badge-num { width: 38px; height: 38px; font-size: 1rem; border-radius: 10px; }
+    .admin-page-container .card-sec-title { font-size: 1.08rem; line-height: 1.25; }
+    .admin-page-container .card-sec-desc { font-size: 0.8rem; line-height: 1.45; }
+
+    .admin-page-container .section-nav-footer {
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+      padding-top: 1.1rem;
+    }
+    .admin-page-container .step-counter-text { order: -1; flex: 1 1 100%; text-align: center; font-size: 0.76rem; }
+    .admin-page-container .section-nav-footer .btn {
+      flex: 1 1 calc(50% - 0.3rem);
+      min-height: 46px;
+      justify-content: center;
+      text-align: center;
+      white-space: normal;
+      line-height: 1.25;
+      font-size: 0.8rem;
+    }
+    .admin-page-container .section-nav-footer .btn:only-of-type { flex-basis: 100%; }
+
+    /* --- Formulaires --- */
+    .admin-page-container .form-fields-grid { grid-template-columns: minmax(0, 1fr); gap: 0.95rem; }
+    .admin-page-container .field-item label { font-size: 0.8rem; line-height: 1.35; }
+    .admin-page-container .adm-input,
+    .admin-page-container .adm-select,
+    .admin-page-container .adm-textarea {
+      width: 100%;
+      max-width: 100%;
+      min-height: 46px;
+      padding: 0.7rem 0.9rem;
+      font-size: 16px; /* évite le zoom automatique iOS */
+    }
+    .admin-page-container .btn { min-height: 44px; }
+    .admin-page-container .btn-sm { padding: 0.6rem 1rem; }
+
+    /* --- Tableau de bord & enregistrements --- */
+    .admin-page-container .live-dashboard-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      padding: 0.7rem;
+    }
+    .admin-page-container .dash-stat-chip { min-width: 0; padding: 0.5rem 0.7rem; }
+    .admin-page-container .chip-label { font-size: 0.66rem; line-height: 1.25; }
+    .admin-page-container .chip-val { font-size: 1.3rem; }
+    .admin-page-container #btn-refresh-records { grid-column: 1 / -1; justify-content: center; }
+
+    .admin-page-container .records-container-box { padding: 0.75rem; }
+    .admin-page-container .records-tabs {
+      flex-wrap: nowrap;
+      gap: 0.4rem;
+      margin: 0 -0.25rem 0.9rem;
+      padding: 0 0.25rem 0.65rem;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .admin-page-container .records-tabs::-webkit-scrollbar { display: none; }
+    .admin-page-container .rec-tab-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      min-height: 40px;
+      padding: 0.45rem 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .admin-page-container .rec-tab-btn.active { border-color: var(--gold-400); }
+    .admin-page-container .orders-list-grid,
+    .admin-page-container .repairs-list-grid,
+    .admin-page-container .photos-list-grid,
+    .admin-page-container .callbacks-list-grid { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+    .admin-page-container .record-card { padding: 0.85rem; min-width: 0; overflow-wrap: anywhere; }
+    .admin-page-container .record-card-head,
+    .admin-page-container .record-meta,
+    .admin-page-container .record-card-foot { flex-wrap: wrap; gap: 0.4rem; }
+    .admin-page-container .photo-rec-card { grid-template-columns: 72px minmax(0, 1fr); }
+    .admin-page-container .rec-photo-thumb { width: 72px; height: 72px; }
+
+    /* --- Éditeurs de contenu (pôles, vitrine, tarifs, boutique, Yango) --- */
+    .admin-page-container .service-editor-card { padding: 0.95rem; gap: 1rem; }
+    .admin-page-container .svc-editor-head { flex-wrap: wrap; gap: 0.6rem; }
+    .admin-page-container .accordion-toggle-head { padding: 0.8rem; gap: 0.7rem; }
+    .admin-page-container .image-uploader-control { flex-direction: column; gap: 0.8rem; }
+    .admin-page-container .image-picker-row { flex-wrap: wrap; }
+    .admin-page-container .svc-item-input { min-width: 0; }
+    .admin-page-container .btn-del-item { width: 44px; height: 44px; flex-shrink: 0; }
+    .admin-page-container .explanation-box { padding: 0.9rem; gap: 0.7rem; }
+    .admin-page-container .manager-head { flex-direction: column; align-items: stretch; gap: 0.7rem; }
+    .admin-page-container .items-list-head { flex-wrap: wrap; gap: 0.5rem; }
+
+    .admin-page-container .seasonal-prods-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+    .admin-page-container .prod-admin-card.expanded { flex-direction: column; padding: 1rem; }
+    .admin-page-container .prod-admin-card.expanded .prod-admin-media { width: 100%; height: 180px; }
+    .admin-page-container .prod-row-1,
+    .admin-page-container .prod-row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-page-container .pkg-admin-card.expanded .pkg-admin-row-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-page-container .pkg-admin-bottom { flex-wrap: wrap; gap: 0.6rem; }
+    .admin-page-container .yango-tier-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-page-container .yango-tier-row > :first-child { grid-column: 1 / -1; }
+    .admin-page-container .boutique-admin-grid { gap: 0.7rem; }
+
+    /* --- Rôles & accès --- */
+    .admin-page-container .roles-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 1.25rem; }
+    .admin-page-container .role-stat-card { padding: 0.75rem; gap: 0.55rem; }
+    .admin-page-container .role-stat-card .stat-icon { font-size: 1.45rem; }
+    .admin-page-container .role-stat-card .stat-count { font-size: 1.35rem; }
+    .admin-page-container .role-stat-card .stat-label { font-size: 0.74rem; }
+    .admin-page-container .role-stat-card .stat-sub { display: none; }
+    .admin-page-container .role-assign-box { padding: 1rem; margin-bottom: 1.4rem; border-radius: 18px; }
+    .admin-page-container .poles-checkbox-group { flex-direction: column; gap: 0.5rem; }
+    .admin-page-container .pole-checkbox-label { width: 100%; min-height: 46px; }
+    .admin-page-container .assign-actions-row { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+    .admin-page-container .assign-actions-row .btn { width: 100%; justify-content: center; }
+    .admin-page-container .roles-table-container { padding: 0.75rem; border-radius: 18px; }
+    .admin-page-container .table-filter-bar { flex-direction: column; align-items: stretch; gap: 0.7rem; }
+    .admin-page-container .filter-search-box { min-width: 0; width: 100%; }
+    .admin-page-container .filter-pills {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 0.2rem;
+    }
+    .admin-page-container .filter-pills::-webkit-scrollbar { display: none; }
+    .admin-page-container .filter-pill { flex: 0 0 auto; white-space: nowrap; min-height: 38px; padding: 0.4rem 0.85rem; }
+
+    /* Tableau des utilisateurs -> cartes empilées (aucun scroll horizontal) */
+    .admin-page-container .adm-users-table,
+    .admin-page-container .adm-users-table tbody,
+    .admin-page-container .adm-users-table tr,
+    .admin-page-container .adm-users-table td { display: block; width: 100%; }
+    .admin-page-container .adm-users-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .admin-page-container .adm-users-table tr {
+      margin-bottom: 0.75rem;
+      padding: 0.85rem;
+      background: rgba(14, 34, 64, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+    }
+    .admin-page-container .adm-users-table td { padding: 0.45rem 0; border: 0; text-align: left; }
+    .admin-page-container .adm-users-table td[colspan] { text-align: center; }
+    .admin-page-container .adm-users-table td:not(:first-child):not([colspan])::before {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--gold-400);
+    }
+    .admin-page-container .adm-users-table td:nth-child(2)::before { content: 'Rôle attribué'; }
+    .admin-page-container .adm-users-table td:nth-child(3)::before { content: 'Pôles autorisés'; }
+    .admin-page-container .adm-users-table td:nth-child(4)::before { content: 'Notes & source'; }
+    .admin-page-container .adm-users-table td:nth-child(5) {
+      margin-top: 0.3rem;
+      padding-top: 0.7rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+    .admin-page-container .user-row-cell { min-width: 0; }
+    .admin-page-container .user-row-texts { min-width: 0; overflow-wrap: anywhere; }
+    .admin-page-container .quick-role-select { width: 100%; min-height: 44px; font-size: 16px; }
+    .admin-page-container .user-row-actions { justify-content: flex-start; gap: 0.5rem; }
+    .admin-page-container .btn-user-action { min-width: 46px; min-height: 44px; font-size: 1rem; }
+
+    /* --- Barre d'enregistrement basse --- */
+    .admin-page-container .admin-sticky-bottom-bar {
+      padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    }
+    .admin-page-container .bar-notice { display: none; }
+    .admin-page-container .bottom-bar-inner { justify-content: center; }
+    .admin-page-container .btn-save-big {
+      width: 100%;
+      min-height: 50px;
+      padding: 0.8rem 1rem;
+      font-size: 0.95rem;
+      justify-content: center;
+    }
+
+    /* --- Écrans d'accès (connexion / rôle insuffisant) --- */
+    .admin-page-container .admin-gatekeeper-wrapper { padding: 1.5rem 0.9rem; min-height: 80vh; }
+    .admin-page-container .admin-gatekeeper-card { padding: 1.75rem 1.1rem; border-radius: 20px; }
+    .admin-page-container .auth-title { font-size: 1.4rem; }
+    .admin-page-container .current-user-info-box { flex-wrap: wrap; padding: 0.85rem; }
+    .admin-page-container .restricted-actions-row { flex-direction: column; align-items: stretch; }
+    .admin-page-container .restricted-actions-row .btn { justify-content: center; width: 100%; }
+
+    /* --- Simulateur : plus compact, positionné au-dessus du dock d'icônes avec marge d'espacement --- */
+    .admin-page-container .role-sim { left: 0.75rem !important; bottom: calc(9.2rem + env(safe-area-inset-bottom, 0px)) !important; }
+    .admin-page-container .role-sim-label { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  @media (max-width: 380px) {
+    .admin-page-container .seasonal-prods-grid { grid-template-columns: minmax(0, 1fr); }
+    .admin-page-container .prod-row-2 { grid-template-columns: minmax(0, 1fr); }
+    .admin-page-container .roles-metrics-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-page-container .role-sim-panel { animation: none; }
+    .admin-page-container .role-sim-toggle { transition: none; }
+  }
+</style>
+
+<script>
+  /* Simulateur de rôle + confort de navigation mobile (indépendant du script principal) */
+  function setupRoleSimulatorAndStepper() {
+    // 1) Simulateur de rôle (cookie lu côté serveur uniquement en session secrète)
+    const root = document.getElementById('role-sim');
+    const toggle = document.getElementById('role-sim-toggle');
+    const panel = document.getElementById('role-sim-panel');
+    if (root && toggle && panel) {
+      const setOpen = (open: boolean) => {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+      };
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(panel.hidden);
+      });
+      document.addEventListener('click', (e) => {
+        if (!root.contains(e.target as Node)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      });
+      panel.querySelectorAll<HTMLButtonElement>('[data-sim-role]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const role = btn.dataset.simRole;
+          if (!role || role === 'admin') {
+            document.cookie = 'admin_sim_role=; path=/; max-age=0; SameSite=Lax';
+          } else {
+            document.cookie = `admin_sim_role=${role}; path=/; max-age=${60 * 60 * 8}; SameSite=Lax`;
+          }
+          window.location.reload();
+        });
+      });
+    }
+
+    // 2) L'onglet actif de la barre d'étapes reste centré dans la zone visible
+    const bar = document.getElementById('admin-stepper-bar');
+    if (bar) {
+      const centerActive = () => {
+        const active = bar.querySelector<HTMLElement>('.stepper-step.active');
+        if (!active) return;
+        const left = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+        bar.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      };
+      new MutationObserver(centerActive).observe(bar, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+      centerActive();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupRoleSimulatorAndStepper);
+  } else {
+    setupRoleSimulatorAndStepper();
+  }
+</script>
+
 <script>
   function setupAdminPage() {
     const form = document.getElementById('global-admin-form') as HTMLFormElement;
@@ -3946,6 +4613,9 @@ if (isSecretValid) {
         const href = link.getAttribute('href');
         if (href === `#${targetId}`) {
           link.classList.add('active');
+          try {
+            link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          } catch (e) {}
         } else {
           link.classList.remove('active');
         }
@@ -4007,6 +4677,14 @@ if (isSecretValid) {
     } else {
       switchSection('sec-orders');
     }
+
+    // Support URL hash changes (back/forward history and direct hash navigation)
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash?.replace('#', '');
+      if (h && document.getElementById(h)) {
+        switchSection(h);
+      }
+    });
 
     // ==========================================================
     // 8. RBAC & Clerk Roles Management Controller

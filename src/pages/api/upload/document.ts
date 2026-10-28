@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { uploadFileBuffer } from '../../../lib/cloudinary';
 import { getDb } from '../../../lib/mongodb';
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const contentType = request.headers.get('content-type') || '';
     if (!contentType.includes('multipart/form-data')) {

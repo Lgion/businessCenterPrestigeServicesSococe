@@ -5,28 +5,43 @@ import { getAssetPath } from '../utils/assets';
 const { business, yangoDelivery, services } = defaultSiteData;
 ---
 
-<section class="interactive-hub-section" id="service-hub" data-active-theme="studio">
-  <!-- Dynamic Atmospheric Backdrop for the entire .interactive-hub-section (cross-fade on tab switch) -->
-  <div class="hub-dynamic-backdrop-container" aria-hidden="true">
-    <div class="hub-theme-bg bg-studio active"></div>
-    <div class="hub-theme-bg bg-reparation"></div>
-    <div class="hub-theme-bg bg-boutique"></div>
-    <div class="hub-theme-bg bg-bureautique"></div>
-    <div class="hub-theme-bg bg-mobile-money"></div>
-    <div class="hub-backdrop-overlay"></div>
-  </div>
+<!-- ================= MODAL: ESPACE DÉMARCHES & SERVICES EXPRESS ================= -->
+<dialog id="modal-interactive-hub" class="interactive-hub-dialog" aria-labelledby="hub-modal-title">
+  <div class="hub-modal-wrapper" id="service-hub" data-active-theme="studio" data-whatsapp={business.whatsapp}>
+    
+    <!-- Dynamic Atmospheric Backdrop for the modal (cross-fade on tab switch) -->
+    <div class="hub-dynamic-backdrop-container" aria-hidden="true">
+      <div class="hub-theme-bg bg-studio active"></div>
+      <div class="hub-theme-bg bg-reparation"></div>
+      <div class="hub-theme-bg bg-boutique"></div>
+      <div class="hub-theme-bg bg-bureautique"></div>
+      <div class="hub-theme-bg bg-mobile-money"></div>
+      <div class="hub-backdrop-overlay"></div>
+    </div>
 
-  <div class="container hub-container" id="hub-container">
-    <!-- Header of the Interactive Hub -->
-    <div class="hub-header text-center">
-      <span class="section-tagline">Interaction Directe & Services Express</span>
-      <h2 class="section-title">
-        Espace Démarches & <span class="gold-gradient-text">Réservations en Ligne</span>
-      </h2>
-      <p class="section-subtitle">
-        Sélectionnez votre univers ci-dessous pour déclencher vos démarches, planifier une collecte coursier ou transférer vos fichiers.
-      </p>
+    <!-- Luxury Modal Header -->
+    <div class="hub-modal-header">
+      <div class="hub-modal-brand">
+        <div class="hub-modal-icon-badge">⚡</div>
+        <div class="hub-modal-header-texts">
+          <h2 id="hub-modal-title" class="hub-modal-title font-serif">
+            Espace Démarches & <span class="gold-gradient-text">Réservations en Ligne</span>
+          </h2>
 
+        </div>
+      </div>
+
+      <button type="button" id="close-hub-modal-btn" class="hub-modal-close-btn" aria-label="Fermer la fenêtre">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Modal Content -->
+    <div class="hub-modal-scroll-area" id="hub-container">
+      
       <!-- Menu Non-Défilant : Grille Responsive des 5 Pôles -->
       <div class="hub-tabs-container" role="tablist" aria-label="Sélectionnez un pôle de service">
         <div class="hub-tabs-grid" id="hub-tabs-grid">
@@ -97,56 +112,76 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
           <div class="panel-form-box">
             <form id="studio-upload-form" class="hub-form">
-              <div class="form-group">
-                <label>Prestation souhaitée</label>
-                <select id="studio-service-type" class="hub-select">
-                  <option value="photo_identite">Photos d'Identité Express (Planche de 8 - 2 500 F)</option>
-                  <option value="tirage_hd">Tirage Photo Haute Définition A4 / A3</option>
-                  <option value="restauration">Restauration Photo Ancienne / Retouche</option>
-                  <option value="shooting_studio">Réservation Séance Shooting Studio (15 000 F)</option>
-                </select>
+              <!-- Bloc 1 : Détails de la prestation -->
+              <div class="hub-form-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">1</span>
+                  <span class="hub-step-label">Prestation & Fichier Photo</span>
+                </div>
+                <div class="form-group">
+                  <label for="studio-service-type">Prestation souhaitée</label>
+                  <select id="studio-service-type" class="hub-select">
+                    <option value="photo_identite">Photos d'Identité Express (Planche de 8 - 2 500 F)</option>
+                    <option value="tirage_hd">Tirage Photo Haute Définition A4 / A3</option>
+                    <option value="restauration">Restauration Photo Ancienne / Retouche</option>
+                    <option value="shooting_studio">Réservation Séance Shooting Studio (15 000 F)</option>
+                  </select>
+                </div>
+
+                <!-- Drag & Drop Cloudinary File Upload -->
+                <div class="form-group">
+                  <label>Téléverser votre photo (depuis votre appareil)</label>
+                  <div class="dropzone-area" id="studio-dropzone">
+                    <input type="file" id="studio-file-input" accept="image/*" class="dropzone-input" />
+                    <div class="dropzone-content">
+                      <span class="dropzone-icon">📁</span>
+                      <span class="dropzone-text" id="studio-file-name">Cliquez ou glissez une image ici</span>
+                      <span class="dropzone-hint">JPG, PNG, WEBP (Max 15 Mo) • Traité via Cloudinary</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Or External URL -->
+                <div class="form-group">
+                  <label for="studio-url-input">Ou URL d'image externe (Cloudinary / Web)</label>
+                  <input type="url" id="studio-url-input" class="hub-input" placeholder="https://res.cloudinary.com/... ou lien web" />
+                </div>
               </div>
 
-              <!-- Drag & Drop Cloudinary File Upload -->
-              <div class="form-group">
-                <label>Téléverser votre photo (depuis votre appareil)</label>
-                <div class="dropzone-area" id="studio-dropzone">
-                  <input type="file" id="studio-file-input" accept="image/*" class="dropzone-input" />
-                  <div class="dropzone-content">
-                    <span class="dropzone-icon">📁</span>
-                    <span class="dropzone-text" id="studio-file-name">Cliquez ou glissez une image ici</span>
-                    <span class="dropzone-hint">JPG, PNG, WEBP (Max 15 Mo) • Traité via Cloudinary</span>
+              <!-- Bloc 2 : Option Livraison Yango Tirages -->
+              <div class="hub-form-block yango-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">2</span>
+                  <span class="hub-step-label">Option Livraison Coursier Yango (Optionnel)</span>
+                </div>
+                <div class="form-group yango-delivery-mini-box">
+                  <label class="custom-checkbox-row">
+                    <input type="checkbox" id="studio-yango-toggle" />
+                    <span class="checkbox-label-text">
+                      <strong>🛵 Me faire livrer mes tirages / cadres à domicile par coursier Yango</strong>
+                    </span>
+                  </label>
+                  <div id="studio-yango-subfield" class="yango-details hidden" style="margin-top: 0.5rem;">
+                    <input type="text" id="studio-yango-address" class="hub-input" placeholder="Votre adresse exacte de livraison à Abidjan" />
                   </div>
                 </div>
               </div>
 
-              <!-- Or External URL -->
-              <div class="form-group">
-                <label>Ou URL d'image externe (Cloudinary / Web)</label>
-                <input type="url" id="studio-url-input" class="hub-input" placeholder="https://res.cloudinary.com/... ou lien web" />
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>Votre Nom</label>
-                  <input type="text" id="studio-client-name" class="hub-input" placeholder="Ex: Kouamé Marc" required />
+              <!-- Bloc 3 : Vos Coordonnées -->
+              <div class="hub-form-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">3</span>
+                  <span class="hub-step-label">Vos Coordonnées</span>
                 </div>
-                <div class="form-group">
-                  <label>Numéro WhatsApp</label>
-                  <input type="tel" id="studio-client-phone" class="hub-input" placeholder="+225 07..." required />
-                </div>
-              </div>
-
-              <!-- Option Livraison Yango Tirages -->
-              <div class="form-group yango-delivery-mini-box">
-                <label class="custom-checkbox-row">
-                  <input type="checkbox" id="studio-yango-toggle" />
-                  <span class="checkbox-label-text">
-                    <strong>🛵 Me faire livrer mes tirages / cadres à domicile par coursier Yango</strong>
-                  </span>
-                </label>
-                <div id="studio-yango-subfield" class="yango-details hidden" style="margin-top: 0.5rem;">
-                  <input type="text" id="studio-yango-address" class="hub-input" placeholder="Votre adresse exacte de livraison à Abidjan" />
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="studio-client-name">Votre Nom</label>
+                    <input type="text" id="studio-client-name" class="hub-input" placeholder="Ex: Kouamé Marc" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="studio-client-phone">Numéro WhatsApp</label>
+                    <input type="tel" id="studio-client-phone" class="hub-input" placeholder="+225 07..." required />
+                  </div>
                 </div>
               </div>
 
@@ -188,112 +223,132 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
           <div class="panel-form-box">
             <form id="repair-order-form" class="hub-form">
-              <!-- Type d'équipement tech -->
-              <div class="form-group">
-                <label>Type d'équipement Tech à réparer</label>
-                <select id="repair-device-type" class="hub-select">
-                  <option value="smartphone">📱 Smartphone (iPhone, Samsung, Xiaomi, Tecno...)</option>
-                  <option value="laptop">💻 Ordinateur Portable / Mac / PC</option>
-                  <option value="tablet">📲 Tablette tactile (iPad, Galaxy Tab...)</option>
-                  <option value="gaming">🎮 Console de Jeux (PS4, PS5, Nintendo Switch...)</option>
-                  <option value="watch">⌚ Montre Connectée / Smartwatch</option>
-                  <option value="autre">🔌 Autre équipement électronique</option>
-                </select>
-              </div>
-
-              <div class="form-row-2">
+              <!-- Bloc 1 : Équipement & Panne -->
+              <div class="hub-form-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">1</span>
+                  <span class="hub-step-label">Équipement Tech à réparer</span>
+                </div>
+                <!-- Type d'équipement tech -->
                 <div class="form-group">
-                  <label>Marque</label>
-                  <select id="repair-brand" class="hub-select">
-                    <option value="Apple">Apple</option>
-                    <option value="Samsung">Samsung</option>
-                    <option value="HP / Dell / Lenovo">HP / Dell / Lenovo</option>
-                    <option value="Sony PlayStation">Sony PlayStation</option>
-                    <option value="Xiaomi / Redmi">Xiaomi / Redmi</option>
-                    <option value="Tecno / Infinix">Tecno / Infinix</option>
-                    <option value="Autre">Autre marque</option>
+                  <label for="repair-device-type">Type d'équipement Tech à réparer</label>
+                  <select id="repair-device-type" class="hub-select">
+                    <option value="smartphone">📱 Smartphone (iPhone, Samsung, Xiaomi, Tecno...)</option>
+                    <option value="laptop">💻 Ordinateur Portable / Mac / PC</option>
+                    <option value="tablet">📲 Tablette tactile (iPad, Galaxy Tab...)</option>
+                    <option value="gaming">🎮 Console de Jeux (PS4, PS5, Nintendo Switch...)</option>
+                    <option value="watch">⌚ Montre Connectée / Smartwatch</option>
+                    <option value="autre">🔌 Autre équipement électronique</option>
                   </select>
                 </div>
 
-                <div class="form-group">
-                  <label>Modèle précis</label>
-                  <input type="text" id="repair-model" class="hub-input" placeholder="Ex: iPhone 14 Pro, HP Envy 15, PS5..." required />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label>Panne ou intervention souhaitée</label>
-                <select id="repair-issue" class="hub-select">
-                  <option value="ecran_casse" data-est="15000">Écran / Dalle fissurée / Tactile HS (Dès 15 000 F)</option>
-                  <option value="batterie_faible" data-est="10000">Batterie usée / Décharge rapide (Dès 10 000 F)</option>
-                  <option value="connecteur_charge" data-est="8000">Connecteur de charge / Ne s'allume plus (Dès 8 000 F)</option>
-                  <option value="camera_micro" data-est="10000">Caméra / Micro / Haut-parleurs (Dès 10 000 F)</option>
-                  <option value="reinstallation_nettoyage" data-est="12000">Dépoussiérage / Pâte thermique / Système (12 000 F)</option>
-                  <option value="deblocage_systeme" data-est="7000">Mot de passe oublié / Réinitialisation (7 000 F)</option>
-                  <option value="autre" data-est="5000">Diagnostic complet en laboratoire</option>
-                </select>
-              </div>
-
-              <!-- Double Option Yango : Collecte & Livraison Retour -->
-              <div class="yango-checkbox-box">
-                <span class="yango-options-header">🛵 Options Coursier Express Yango :</span>
-                
-                <div class="yango-dual-toggles">
-                  <label class="custom-checkbox-row yango-check-item">
-                    <input type="checkbox" id="repair-pickup-toggle" />
-                    <span class="checkbox-label-text">
-                      <strong>1. Collecte chez moi</strong>
-                      <small class="d-block text-muted">Un coursier vient récupérer l'appareil à mon adresse</small>
-                    </span>
-                  </label>
-
-                  <label class="custom-checkbox-row yango-check-item">
-                    <input type="checkbox" id="repair-return-toggle" />
-                    <span class="checkbox-label-text">
-                      <strong>2. Livraison retour</strong>
-                      <small class="d-block text-muted">Un coursier me ramène l'appareil réparé</small>
-                    </span>
-                  </label>
-                </div>
-
-                <!-- Subform avec Carte Interactive Leaflet -->
-                <div id="repair-yango-map-subform" class="yango-details hidden">
-                  <div class="map-helper-bar">
-                    <span>📍 <strong>Positionnez votre adresse sur la carte</strong> ou cliquez pour placer le repère :</span>
-                    <button type="button" id="btn-locate-me" class="btn btn-navy-outline btn-xs">
-                      🎯 Me géolocaliser
-                    </button>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="repair-brand">Marque</label>
+                    <select id="repair-brand" class="hub-select">
+                      <option value="Apple">Apple</option>
+                      <option value="Samsung">Samsung</option>
+                      <option value="HP / Dell / Lenovo">HP / Dell / Lenovo</option>
+                      <option value="Sony PlayStation">Sony PlayStation</option>
+                      <option value="Xiaomi / Redmi">Xiaomi / Redmi</option>
+                      <option value="Tecno / Infinix">Tecno / Infinix</option>
+                      <option value="Autre">Autre marque</option>
+                    </select>
                   </div>
 
-                  <!-- Container Leaflet Map -->
-                  <div id="yango-leaflet-map" class="yango-map-view"></div>
+                  <div class="form-group">
+                    <label for="repair-model">Modèle précis</label>
+                    <input type="text" id="repair-model" class="hub-input" placeholder="Ex: iPhone 14 Pro, HP Envy 15, PS5..." required />
+                  </div>
+                </div>
 
-                  <div class="map-calculation-badge" id="map-calculation-badge">
-                    <div class="calc-row">
-                      <span>Distance calculée depuis Super U :</span>
-                      <strong id="calc-distance-km">2.4 km</strong>
+                <div class="form-group">
+                  <label for="repair-issue">Panne ou intervention souhaitée</label>
+                  <select id="repair-issue" class="hub-select">
+                    <option value="ecran_casse" data-est="15000">Écran / Dalle fissurée / Tactile HS (Dès 15 000 F)</option>
+                    <option value="batterie_faible" data-est="10000">Batterie usée / Décharge rapide (Dès 10 000 F)</option>
+                    <option value="connecteur_charge" data-est="8000">Connecteur de charge / Ne s'allume plus (Dès 8 000 F)</option>
+                    <option value="camera_micro" data-est="10000">Caméra / Micro / Haut-parleurs (Dès 10 000 F)</option>
+                    <option value="reinstallation_nettoyage" data-est="12000">Dépoussiérage / Pâte thermique / Système (12 000 F)</option>
+                    <option value="deblocage_systeme" data-est="7000">Mot de passe oublié / Réinitialisation (7 000 F)</option>
+                    <option value="autre" data-est="5000">Diagnostic complet en laboratoire</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Bloc 2 : Double Option Yango : Collecte & Livraison Retour -->
+              <div class="hub-form-block yango-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">2</span>
+                  <span class="hub-step-label">Option Coursier Express Yango (Optionnel)</span>
+                </div>
+                <div class="yango-checkbox-box">
+                  <span class="yango-options-header">🛵 Options Coursier Express Yango :</span>
+                  
+                  <div class="yango-dual-toggles">
+                    <label class="custom-checkbox-row yango-check-item">
+                      <input type="checkbox" id="repair-pickup-toggle" />
+                      <span class="checkbox-label-text">
+                        <strong>1. Collecte chez moi</strong>
+                        <small class="d-block text-muted">Un coursier vient récupérer l'appareil à mon adresse</small>
+                      </span>
+                    </label>
+
+                    <label class="custom-checkbox-row yango-check-item">
+                      <input type="checkbox" id="repair-return-toggle" />
+                      <span class="checkbox-label-text">
+                        <strong>2. Livraison retour</strong>
+                        <small class="d-block text-muted">Un coursier me ramène l'appareil réparé</small>
+                      </span>
+                    </label>
+                  </div>
+
+                  <!-- Subform avec Carte Interactive Leaflet -->
+                  <div id="repair-yango-map-subform" class="yango-details hidden">
+                    <div class="map-helper-bar">
+                      <span>📍 <strong>Positionnez votre adresse sur la carte</strong> ou cliquez pour placer le repère :</span>
+                      <button type="button" id="btn-locate-me" class="btn btn-navy-outline btn-xs">
+                        🎯 Me géolocaliser
+                      </button>
                     </div>
-                    <div class="calc-row">
-                      <span>Palier appliqué :</span>
-                      <strong id="calc-zone-name" class="gold-text">Cocody Deux Plateaux (1 500 F / trajet)</strong>
-                    </div>
-                  </div>
 
-                  <div class="form-group" style="margin-top: 0.75rem;">
-                    <label>Adresse précise / Précisions d'accès (bâtiment, porte...)</label>
-                    <input type="text" id="repair-pickup-address" class="hub-input" placeholder="Ex: Deux Plateaux Aghien, Villa 42 en face de..." />
+                    <!-- Container Leaflet Map -->
+                    <div id="yango-leaflet-map" class="yango-map-view"></div>
+
+                    <div class="map-calculation-badge" id="map-calculation-badge">
+                      <div class="calc-row">
+                        <span>Distance calculée depuis Super U :</span>
+                        <strong id="calc-distance-km">2.4 km</strong>
+                      </div>
+                      <div class="calc-row">
+                        <span>Palier appliqué :</span>
+                        <strong id="calc-zone-name" class="gold-text">Cocody Deux Plateaux (1 500 F / trajet)</strong>
+                      </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 0.75rem;">
+                      <label for="repair-pickup-address">Adresse précise / Précisions d'accès (bâtiment, porte...)</label>
+                      <input type="text" id="repair-pickup-address" class="hub-input" placeholder="Ex: Deux Plateaux Aghien, Villa 42 en face de..." />
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>Votre Nom</label>
-                  <input type="text" id="repair-client-name" class="hub-input" placeholder="Ex: Sarah B." required />
+              <!-- Bloc 3 : Vos Coordonnées -->
+              <div class="hub-form-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">3</span>
+                  <span class="hub-step-label">Vos Coordonnées</span>
                 </div>
-                <div class="form-group">
-                  <label>Numéro WhatsApp</label>
-                  <input type="tel" id="repair-client-phone" class="hub-input" placeholder="+225..." required />
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="repair-client-name">Votre Nom</label>
+                    <input type="text" id="repair-client-name" class="hub-input" placeholder="Ex: Sarah B." required />
+                  </div>
+                  <div class="form-group">
+                    <label for="repair-client-phone">Numéro WhatsApp</label>
+                    <input type="tel" id="repair-client-phone" class="hub-input" placeholder="+225..." required />
+                  </div>
                 </div>
               </div>
 
@@ -399,56 +454,76 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
           <div class="panel-form-box">
             <form id="print-order-form" class="hub-form">
-              <div class="form-group">
-                <label>Type de prestation bureautique & PAO</label>
-                <select id="print-type" class="hub-select">
-                  <option value="impression_cours" data-price="2500">Impression & Reliure Dossier/Mémoire (Dès 2 500 F)</option>
-                  <option value="flyers_100" data-price="18000">Pack 100 Flyers Professionnels A5 (18 000 F)</option>
-                  <option value="cartes_visite" data-price="15000">Pack 100 Cartes de Visite 300g (15 000 F)</option>
-                  <option value="scan_hd" data-price="1000">Numérisation HD & Scan vers Email/Clé USB (1 000 F)</option>
-                  <option value="plastification" data-price="2000">Plastification de documents officiels (2 000 F)</option>
-                </select>
+              <!-- Bloc 1 : Prestation & Document -->
+              <div class="hub-form-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">1</span>
+                  <span class="hub-step-label">Prestation Bureautique & Fichier PAO</span>
+                </div>
+                <div class="form-group">
+                  <label for="print-type">Type de prestation bureautique & PAO</label>
+                  <select id="print-type" class="hub-select">
+                    <option value="impression_cours" data-price="2500">Impression & Reliure Dossier/Mémoire (Dès 2 500 F)</option>
+                    <option value="flyers_100" data-price="18000">Pack 100 Flyers Professionnels A5 (18 000 F)</option>
+                    <option value="cartes_visite" data-price="15000">Pack 100 Cartes de Visite 300g (15 000 F)</option>
+                    <option value="scan_hd" data-price="1000">Numérisation HD & Scan vers Email/Clé USB (1 000 F)</option>
+                    <option value="plastification" data-price="2000">Plastification de documents officiels (2 000 F)</option>
+                  </select>
+                </div>
+
+                <!-- Upload Document direct (PDF, Word, Images, etc.) -->
+                <div class="form-group">
+                  <label>Déposer votre document à imprimer / maquette</label>
+                  <div class="dropzone-area" id="print-dropzone">
+                    <input type="file" id="print-file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp" class="dropzone-input" />
+                    <div class="dropzone-content">
+                      <span class="dropzone-icon">📄</span>
+                      <span class="dropzone-text" id="print-file-name">Cliquez ou glissez votre fichier ici (PDF, DOCX...)</span>
+                      <span class="dropzone-hint">PDF, Word, Images • Traitement confidentiel immédiat</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="print-quantity">Instructions d'impression (pages, reliure, couleur ou N&B)</label>
+                  <input type="text" id="print-quantity" class="hub-input" placeholder="Ex: 1 exemplaire recto-verso couleur reliure plastique spirale..." required />
+                </div>
               </div>
 
-              <!-- Upload Document direct (PDF, Word, Images, etc.) -->
-              <div class="form-group">
-                <label>Déposer votre document à imprimer / maquette</label>
-                <div class="dropzone-area" id="print-dropzone">
-                  <input type="file" id="print-file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp" class="dropzone-input" />
-                  <div class="dropzone-content">
-                    <span class="dropzone-icon">📄</span>
-                    <span class="dropzone-text" id="print-file-name">Cliquez ou glissez votre fichier ici (PDF, DOCX...)</span>
-                    <span class="dropzone-hint">PDF, Word, Images • Traitement confidentiel immédiat</span>
+              <!-- Bloc 2 : Option Livraison Yango pour impressions -->
+              <div class="hub-form-block yango-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">2</span>
+                  <span class="hub-step-label">Option Livraison Coursier Yango (Optionnel)</span>
+                </div>
+                <div class="form-group yango-delivery-mini-box">
+                  <label class="custom-checkbox-row">
+                    <input type="checkbox" id="print-yango-toggle" />
+                    <span class="checkbox-label-text">
+                      <strong>🛵 Me faire livrer mes impressions/documents par coursier Yango</strong>
+                    </span>
+                  </label>
+                  <div id="print-yango-subfield" class="yango-details hidden" style="margin-top: 0.5rem;">
+                    <input type="text" id="print-yango-address" class="hub-input" placeholder="Adresse exacte de livraison du colis" />
                   </div>
                 </div>
               </div>
 
-              <div class="form-group">
-                <label>Instructions d'impression (pages, reliure, couleur ou N&B)</label>
-                <input type="text" id="print-quantity" class="hub-input" placeholder="Ex: 1 exemplaire recto-verso couleur reliure plastique spirale..." required />
-              </div>
-
-              <!-- Option Livraison Yango pour impressions -->
-              <div class="form-group yango-delivery-mini-box">
-                <label class="custom-checkbox-row">
-                  <input type="checkbox" id="print-yango-toggle" />
-                  <span class="checkbox-label-text">
-                    <strong>🛵 Me faire livrer mes impressions/documents par coursier Yango</strong>
-                  </span>
-                </label>
-                <div id="print-yango-subfield" class="yango-details hidden" style="margin-top: 0.5rem;">
-                  <input type="text" id="print-yango-address" class="hub-input" placeholder="Adresse exacte de livraison du colis" />
+              <!-- Bloc 3 : Vos Coordonnées -->
+              <div class="hub-form-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">3</span>
+                  <span class="hub-step-label">Vos Coordonnées</span>
                 </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>Votre Nom</label>
-                  <input type="text" id="print-name" class="hub-input" placeholder="Ex: Eric K." required />
-                </div>
-                <div class="form-group">
-                  <label>Numéro WhatsApp</label>
-                  <input type="tel" id="print-phone" class="hub-input" placeholder="+225..." required />
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="print-name">Votre Nom</label>
+                    <input type="text" id="print-name" class="hub-input" placeholder="Ex: Eric K." required />
+                  </div>
+                  <div class="form-group">
+                    <label for="print-phone">Numéro WhatsApp</label>
+                    <input type="tel" id="print-phone" class="hub-input" placeholder="+225..." required />
+                  </div>
                 </div>
               </div>
 
@@ -499,46 +574,95 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
           <div class="panel-form-box">
             <form id="fastpass-form" class="hub-form">
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>Opération</label>
-                  <select id="fp-operation" class="hub-select">
-                    <option value="depot">Dépôt d'argent</option>
-                    <option value="retrait">Retrait d'argent</option>
-                    <option value="transfert">Transfert vers tiers</option>
-                  </select>
+              <!-- Bloc 1 : Choix de l'Opération & Opérateur -->
+              <div class="hub-form-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">1</span>
+                  <span class="hub-step-label">Opération & Réseau Mobile Money</span>
                 </div>
 
-                <div class="form-group">
-                  <label>Réseau / Opérateur</label>
-                  <select id="fp-operator" class="hub-select">
-                    <option value="wave">Wave</option>
-                    <option value="orange">Orange Money</option>
-                    <option value="mtn">MTN Mobile Money</option>
-                  </select>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="fp-operation">Type d'opération</label>
+                    <select id="fp-operation" class="hub-select">
+                      <option value="depot" selected>📥 Dépôt d'argent (Créditer un compte)</option>
+                      <option value="retrait">📤 Retrait d'argent (Espèces au guichet)</option>
+                      <option value="transfert">💸 Transfert / Envoi à un tiers</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="fp-operator">Réseau / Opérateur</label>
+                    <select id="fp-operator" class="hub-select">
+                      <option value="wave">Wave</option>
+                      <option value="orange">Orange Money</option>
+                      <option value="mtn">MTN Mobile Money</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Guide visuel explicatif dynamique selon l'opération -->
+                <div id="fp-operation-guide" class="fp-guide-banner">
+                  <span class="fp-guide-icon">💡</span>
+                  <span id="fp-guide-text">
+                    <strong>Dépôt en espèces :</strong> Précisez le numéro du compte à créditer et le nom du destinataire pour vérification sécurisée au guichet.
+                  </span>
+                </div>
+
+                <div class="form-group" style="margin-top: 0.85rem;">
+                  <label for="fp-amount" id="fp-amount-label">Montant de l'opération (FCFA)</label>
+                  <input type="number" id="fp-amount" class="hub-input" placeholder="Ex: 50 000" min="500" required />
                 </div>
               </div>
 
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>Montant prévu (FCFA)</label>
-                  <input type="number" id="fp-amount" class="hub-input" placeholder="Ex: 50000" min="500" required />
+              <!-- Bloc 2 : Informations Bénéficiaire (Dépôt / Transfert - MASQUÉ AUTOMATIQUEMENT POUR RETRAIT) -->
+              <div id="fp-beneficiary-section" class="hub-form-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge">2</span>
+                  <span class="hub-step-label" id="fp-beneficiary-step-title">Compte Bénéficiaire (à créditer)</span>
                 </div>
 
-                <div class="form-group">
-                  <label>Numéro du bénéficiaire</label>
-                  <input type="tel" id="fp-recipient" class="hub-input" placeholder="+225..." />
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="fp-recipient" id="fp-recipient-label">Numéro du compte bénéficiaire</label>
+                    <input type="tel" id="fp-recipient" class="hub-input" placeholder="+225 07..." />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="fp-recipient-name" id="fp-recipient-name-label">Nom complet du titulaire bénéficiaire</label>
+                    <input type="text" id="fp-recipient-name" class="hub-input" placeholder="Ex: Koné Ibrahim" />
+                  </div>
+                </div>
+                <small class="fp-security-note" id="fp-security-note">
+                  🔒 Contrôle de sécurité guichet : Le nom du bénéficiaire sera vérifié par l'agent avant toute validation.
+                </small>
+              </div>
+
+              <!-- Bloc 3 : Vos Coordonnées (Client) -->
+              <div class="hub-form-block">
+                <div class="hub-block-header">
+                  <span class="hub-step-badge" id="fp-client-step-num">3</span>
+                  <span class="hub-step-label" id="fp-client-step-title">Vos Coordonnées (Déposant)</span>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="fp-client-name" id="fp-client-name-label">Votre Nom complet</label>
+                    <input type="text" id="fp-client-name" class="hub-input" placeholder="Ex: Kouamé Marc" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="fp-phone" id="fp-phone-label">Votre Numéro WhatsApp (reçu)</label>
+                    <input type="tel" id="fp-phone" class="hub-input" placeholder="+225 07..." required />
+                  </div>
                 </div>
               </div>
 
-              <div class="form-group">
-                <label>Votre Numéro de Téléphone</label>
-                <input type="tel" id="fp-phone" class="hub-input" placeholder="Votre numéro WhatsApp" required />
+              <div class="form-actions-row">
+                <button type="submit" id="btn-fp-submit" class="btn btn-gold w-100">
+                  <span id="btn-fp-label">⚡ Obtenir mon Code Coupe-File Dépôt</span>
+                </button>
               </div>
-
-              <button type="submit" class="btn btn-gold w-100">
-                ⚡ Obtenir mon Code Coupe-File VIP
-              </button>
 
               <div id="fp-result-msg" class="result-msg hidden"></div>
             </form>
@@ -546,26 +670,191 @@ const { business, yangoDelivery, services } = defaultSiteData;
         </div>
       </div>
 
+      </div>
     </div>
   </div>
-</section>
+</dialog>
 
 <style>
-  /* Hub Section with Dynamic Themed Atmosphere */
-  .interactive-hub-section {
-    padding: 5rem 0 4.5rem 0;
-    background: #050d1a;
-    position: relative;
-    z-index: 2;
+  /* ================= INTERACTIVE HUB MODAL DIALOG ================= */
+  .interactive-hub-dialog {
+    border: none;
+    background: transparent;
+    padding: 0;
+    height: 100%;
+    max-width: 1240px;
+    width: 95vw;
+    margin: 0 auto;
+    border-radius: 24px;
+    box-shadow: 0 35px 100px rgba(0, 0, 0, 0.88), 0 0 50px rgba(212, 175, 55, 0.22);
     overflow: hidden;
   }
 
-  /* Dynamic Backdrop directly covering .interactive-hub-section */
+  .interactive-hub-dialog::backdrop {
+    background: rgba(3, 8, 16, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .hub-modal-wrapper {
+    background: linear-gradient(180deg, #0b1a30 0%, #050d1a 100%);
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Header of Modal */
+  .hub-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.25rem 1.75rem;
+    background: rgba(8, 19, 36, 0.96);
+    border-bottom: 1.5px solid rgba(212, 175, 55, 0.28);
+    backdrop-filter: blur(14px);
+    z-index: 10;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .hub-modal-brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .hub-modal-icon-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.25) 0%, rgba(212, 175, 55, 0.08) 100%);
+    border: 1.5px solid var(--gold-400);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+    flex-shrink: 0;
+  }
+
+  .hub-modal-header-texts {
+    min-width: 0;
+  }
+
+  .hub-modal-tagline-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.2rem;
+  }
+
+  .hub-super-u-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.6rem;
+    background: rgba(212, 175, 55, 0.16);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--gold-300);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .hub-modal-title {
+    font-size: 1.38rem;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .hub-modal-subtitle {
+    font-size: 0.82rem;
+    color: var(--ivory-muted);
+    margin: 0.2rem 0 0;
+    line-height: 1.4;
+  }
+
+  .hub-modal-close-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+  }
+
+  .hub-modal-close-btn:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: #ef4444;
+    color: #ef4444;
+    transform: rotate(90deg);
+  }
+
+  /* Scrollable area inside modal */
+  .hub-modal-scroll-area {
+    padding: 1.5rem 1.75rem 2.5rem;
+    position: relative;
+    z-index: 5;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.4) rgba(6, 17, 34, 0.6);
+  }
+
+  .hub-modal-scroll-area::-webkit-scrollbar {
+    width: 8px;
+  }
+  .hub-modal-scroll-area::-webkit-scrollbar-track {
+    background: rgba(6, 17, 34, 0.6);
+  }
+  .hub-modal-scroll-area::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.4);
+    border-radius: 4px;
+  }
+
+  @media (max-width: 768px) {
+    .hub-modal-header {
+      padding: 1rem 1.15rem;
+    }
+    .hub-modal-title {
+      font-size: 1.15rem;
+    }
+    .hub-modal-subtitle {
+      font-size: 0.75rem;
+    }
+    .hub-modal-scroll-area {
+      padding: 1rem 1rem 2rem;
+    }
+    .hub-modal-icon-badge {
+      width: 40px;
+      height: 40px;
+      font-size: 1.3rem;
+    }
+  }
+
+  /* Dynamic Backdrop directly covering modal wrapper */
   .hub-dynamic-backdrop-container {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
     overflow: hidden;
   }
 
@@ -631,14 +920,14 @@ const { business, yangoDelivery, services } = defaultSiteData;
       ),
       radial-gradient(ellipse at 50% 35%, rgba(5, 13, 26, 0.2) 0%, rgba(5, 13, 26, 0.6) 100%);
     pointer-events: none;
-    z-index: 1;
+    z-index: 2;
   }
 
   /* .hub-container Layout */
   .hub-container {
     position: relative;
     z-index: 2;
-    padding: 0 1rem;
+    padding: 0;
   }
 
   .text-center {
@@ -676,10 +965,12 @@ const { business, yangoDelivery, services } = defaultSiteData;
     margin-top: 0.5rem;
   }
 
-  /* Hub Tabs : Grille Responsive Non-Défilante */
+  /* Hub Tabs : Grille sur une seule ligne (Desktop, Tablette & Mobile) */
   .hub-tabs-container {
-    margin-top: 2.25rem;
+    margin-top: 0;
     width: 100%;
+    position: relative;
+    z-index: 4;
   }
 
   .hub-tabs-grid {
@@ -689,42 +980,33 @@ const { business, yangoDelivery, services } = defaultSiteData;
     width: 100%;
   }
 
-  @media (max-width: 992px) {
-    .hub-tabs-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .hub-tabs-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
-    }
-  }
-
   .hub-tab-btn {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.65rem;
-    padding: 0.85rem 1rem;
-    border-radius: 14px;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.25rem 0.85rem 1.1rem;
+    border-radius: 18px;
     background: rgba(10, 24, 48, 0.92);
     border: 1px solid rgba(212, 175, 55, 0.32);
     color: #ffffff;
     cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    text-align: left;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    text-align: center;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     width: 100%;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    min-width: 0;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
   }
 
   .hub-tab-btn:hover {
     border-color: var(--gold-400);
     color: #ffffff;
     background: rgba(22, 48, 86, 0.95);
-    transform: translateY(-2px);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.25);
   }
 
   .hub-tab-btn.active {
@@ -732,30 +1014,47 @@ const { business, yangoDelivery, services } = defaultSiteData;
     color: var(--navy-950);
     border-color: #ffffff;
     font-weight: 800;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.45);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 28px rgba(212, 175, 55, 0.45);
   }
 
   .tab-btn-icon {
-    font-size: 1.4rem;
+    font-size: 4.4rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+    transition: transform 0.3s ease;
+  }
+
+  .hub-tab-btn:hover .tab-btn-icon {
+    transform: scale(1.08) translateY(-2px);
+  }
+
+  .hub-tab-btn.active .tab-btn-icon {
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+    transform: scale(1.05);
   }
 
   .tab-btn-texts {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.3rem;
     min-width: 0;
+    width: 100%;
   }
 
   .tab-btn-title {
-    font-size: 0.86rem;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0.92rem;
+    font-weight: 800;
+    line-height: 1.25;
     color: #ffffff;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    word-break: break-word;
   }
 
   .hub-tab-btn.active .tab-btn-title {
@@ -764,24 +1063,106 @@ const { business, yangoDelivery, services } = defaultSiteData;
   }
 
   .tab-btn-badge {
-    font-size: 0.68rem;
-    opacity: 0.9;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    color: rgba(255, 255, 255, 0.9);
     white-space: nowrap;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-top: 0.15rem;
-    color: rgba(255, 255, 255, 0.8);
   }
 
   .hub-tab-btn.active .tab-btn-badge {
-    color: var(--navy-900);
+    background: rgba(5, 13, 26, 0.15);
+    border-color: rgba(5, 13, 26, 0.3);
+    color: var(--navy-950);
     font-weight: 800;
+  }
+
+  /* Single-line responsive sizing for tabs on tablet and mobile */
+  @media (max-width: 992px) {
+    .hub-tabs-grid {
+      gap: 0.5rem;
+    }
+
+    .hub-tab-btn {
+      padding: 0.85rem 0.35rem 0.75rem;
+      border-radius: 14px;
+      gap: 0.4rem;
+    }
+
+    .tab-btn-icon {
+      font-size: 2.5rem;
+    }
+
+    .tab-btn-title {
+      font-size: 0.78rem;
+      line-height: 1.15;
+    }
+
+    .tab-btn-badge {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hub-tabs-grid {
+      gap: 0.35rem;
+    }
+
+    .hub-tab-btn {
+      padding: 0.55rem 0.2rem 0.5rem;
+      border-radius: 12px;
+      gap: 0.25rem;
+    }
+
+    .tab-btn-icon {
+      font-size: 1.75rem;
+    }
+
+    .tab-btn-title {
+      font-size: 0.68rem;
+      line-height: 1.12;
+      letter-spacing: -0.2px;
+    }
+
+    .tab-btn-badge {
+      display: none;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .hub-tabs-grid {
+      gap: 0.25rem;
+    }
+
+    .hub-tab-btn {
+      padding: 0.45rem 0.15rem 0.4rem;
+      border-radius: 10px;
+      gap: 0.2rem;
+    }
+
+    .tab-btn-icon {
+      font-size: 1.5rem;
+    }
+
+    .tab-btn-title {
+      font-size: 0.6rem;
+      letter-spacing: -0.3px;
+    }
   }
 
   /* Panels Box - High-Contrast Solid Glass Card */
   .hub-panels-box {
+    box-shadow: 0 0 10Px 1px gold;
+    z-index: 10;
+    overflow: scroll;
+    box-shadow: 0 0 10px 1px gold;
     position: relative;
-    z-index: 2;
     padding: 2.25rem;
     border-radius: var(--radius-xl);
     border: 1px solid rgba(212, 175, 55, 0.35);
@@ -789,26 +1170,30 @@ const { business, yangoDelivery, services } = defaultSiteData;
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    overflow: hidden;
     transition: border-color 0.45s ease, box-shadow 0.45s ease;
   }
 
+  .hub-modal-wrapper[data-active-theme="studio"] .hub-panels-box,
   .interactive-hub-section[data-active-theme="studio"] .hub-panels-box {
     border-color: rgba(246, 211, 101, 0.6);
     box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.2);
   }
+  .hub-modal-wrapper[data-active-theme="reparation"] .hub-panels-box,
   .interactive-hub-section[data-active-theme="reparation"] .hub-panels-box {
     border-color: rgba(0, 150, 255, 0.6);
     box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 134, 229, 0.2);
   }
+  .hub-modal-wrapper[data-active-theme="boutique"] .hub-panels-box,
   .interactive-hub-section[data-active-theme="boutique"] .hub-panels-box {
     border-color: rgba(245, 158, 11, 0.6);
     box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(245, 158, 11, 0.2);
   }
+  .hub-modal-wrapper[data-active-theme="bureautique"] .hub-panels-box,
   .interactive-hub-section[data-active-theme="bureautique"] .hub-panels-box {
     border-color: rgba(16, 185, 129, 0.6);
     box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(16, 185, 129, 0.2);
   }
+  .hub-modal-wrapper[data-active-theme="mobile-money"] .hub-panels-box,
   .interactive-hub-section[data-active-theme="mobile-money"] .hub-panels-box {
     border-color: rgba(249, 115, 22, 0.6);
     box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(249, 115, 22, 0.2);
@@ -1058,6 +1443,83 @@ const { business, yangoDelivery, services } = defaultSiteData;
     .form-row-2 {
       grid-template-columns: 1fr;
     }
+  }
+
+  /* Unified 3-Step Form Blocks */
+  .hub-form-block {
+    background: rgba(10, 24, 46, 0.45);
+    border: 1px solid rgba(212, 175, 55, 0.16);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1.15rem;
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .hub-form-block:focus-within {
+    border-color: rgba(212, 175, 55, 0.38);
+    background: rgba(12, 28, 56, 0.65);
+  }
+
+  .hub-form-block.yango-block {
+    border-color: rgba(239, 68, 68, 0.25);
+    background: rgba(239, 68, 68, 0.03);
+  }
+
+  .hub-block-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.95rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .hub-step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--gold-gradient);
+    color: var(--navy-950);
+    font-size: 0.75rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .hub-step-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+  }
+
+  .fp-guide-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.85rem;
+    font-size: 0.8rem;
+    color: #f1f5f9;
+    line-height: 1.4;
+    margin-top: 0.65rem;
+  }
+
+  .fp-guide-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .fp-security-note {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--gold-400);
+    margin-top: 0.5rem;
+    line-height: 1.35;
   }
 
   /* Dropzone */
@@ -1397,8 +1859,25 @@ const { business, yangoDelivery, services } = defaultSiteData;
         if (panelsBox) {
           panelsBox.setAttribute('data-active-theme', target);
         }
+
+        if (target === 'reparation') {
+          setTimeout(() => {
+            initLeafletMapIfNeeded();
+            if (leafletMap) leafletMap.invalidateSize();
+          }, 150);
+        }
       });
     });
+
+    // Helper to send formatted message to WhatsApp
+    const hubRoot = document.getElementById('service-hub');
+    const hubWaNumber = hubRoot?.getAttribute('data-whatsapp') || '0544263245';
+
+    function sendToWhatsApp(message: string): string {
+      const waUrl = `https://wa.me/225${hubWaNumber}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, '_blank');
+      return waUrl;
+    }
 
     // 2. Studio Photo File Input Display & Yango Delivery Toggle
     const studioFileInput = document.getElementById('studio-file-input') as HTMLInputElement;
@@ -1467,10 +1946,28 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
         const data = await fetchRes.json();
         if (data.success) {
+          const serviceTypeSelect = document.getElementById('studio-service-type') as HTMLSelectElement;
+          const serviceLabel = serviceTypeSelect?.selectedOptions[0]?.text || serviceType;
+          const waLines = [
+            "📸 *NOUVELLE COMMANDE STUDIO PHOTO*",
+            "",
+            `👤 *Client :* ${clientName}`,
+            `📞 *WhatsApp :* ${clientPhone}`,
+            `✨ *Prestation :* ${serviceLabel}`,
+            `📦 *Mode :* ${withDelivery ? `Livraison coursier Yango (${deliveryAddress})` : 'Retrait boutique Super U Deux Plateaux'}`,
+            data.secureUrl ? `🖼️ *Photo téléversée :* ${data.secureUrl}` : '',
+            data.id ? `🔖 *Réf enregistrée :* #${data.id}` : '',
+            "",
+            "Bonjour, je viens de valider ma commande photo sur le site. Merci de la prendre en charge !"
+          ].filter(Boolean).join('\n');
+
+          const waUrl = sendToWhatsApp(waLines);
+
           if (resMsg) {
             resMsg.className = 'result-msg success';
-            resMsg.innerHTML = `✅ <strong>Photo transmise avec succès au laboratoire Super U !</strong><br/>Référence Cloudinary enregistrée. ${withDelivery ? 'Option livraison Yango transmise.' : 'Retrait prévu au centre commercial.'} Nous vous contactons au ${clientPhone}.`;
+            resMsg.innerHTML = `✅ <strong>Photo transmise avec succès et enregistrée en base !</strong><br/>Référence enregistrée au laboratoire Super U. ${withDelivery ? 'Option livraison Yango transmise.' : 'Retrait prévu au centre commercial.'}<br/><a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="margin-top: 0.6rem; display: inline-flex; align-items: center; gap: 0.4rem;"><span>📲 Confirmer ma commande sur WhatsApp</span></a>`;
           }
+          studioForm.reset();
         } else {
           throw new Error(data.error);
         }
@@ -1670,25 +2167,36 @@ const { business, yangoDelivery, services } = defaultSiteData;
       });
     });
 
-    // Repair form submit (PayDunya checkout)
+    // Repair form submit (PayDunya checkout or WhatsApp, both saved to MongoDB)
     const repairForm = document.getElementById('repair-order-form') as HTMLFormElement;
-    repairForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    const repairWhatsappBtn = document.getElementById('btn-repair-whatsapp') as HTMLButtonElement;
+
+    async function handleRepairSubmit(mode: 'pay' | 'whatsapp') {
       const payBtn = document.getElementById('btn-repair-pay') as HTMLButtonElement;
-      if (payBtn) {
+      const resMsg = document.getElementById('repair-result-msg');
+
+      const brand = (document.getElementById('repair-brand') as HTMLSelectElement)?.value;
+      const model = (document.getElementById('repair-model') as HTMLInputElement)?.value?.trim();
+      const name = (document.getElementById('repair-client-name') as HTMLInputElement)?.value?.trim();
+      const phone = (document.getElementById('repair-client-phone') as HTMLInputElement)?.value?.trim();
+
+      if (!brand || !model || !phone) {
+        alert('Veuillez renseigner au moins la marque, le modèle et votre numéro de téléphone.');
+        return;
+      }
+
+      if (mode === 'pay' && payBtn) {
         payBtn.disabled = true;
         payBtn.textContent = 'Ouverture du paiement...';
+      } else if (repairWhatsappBtn) {
+        repairWhatsappBtn.disabled = true;
       }
 
       const deviceType = (document.getElementById('repair-device-type') as HTMLSelectElement)?.value || 'smartphone';
-      const brand = (document.getElementById('repair-brand') as HTMLSelectElement)?.value;
-      const model = (document.getElementById('repair-model') as HTMLInputElement)?.value;
-      const issue = repairIssueSelect?.selectedOptions[0]?.text;
+      const issue = repairIssueSelect?.selectedOptions[0]?.text || 'Diagnostic complet';
       const withPickup = pickupToggle?.checked || false;
       const withReturn = returnToggle?.checked || false;
       const address = (document.getElementById('repair-pickup-address') as HTMLInputElement)?.value || '';
-      const name = (document.getElementById('repair-client-name') as HTMLInputElement)?.value;
-      const phone = (document.getElementById('repair-client-phone') as HTMLInputElement)?.value;
 
       const issuePrice = parseInt(repairIssueSelect?.selectedOptions[0]?.getAttribute('data-est') || '15000', 10);
       const coursesCount = (withPickup ? 1 : 0) + (withReturn ? 1 : 0);
@@ -1696,8 +2204,8 @@ const { business, yangoDelivery, services } = defaultSiteData;
       const total = issuePrice + totalYangoFee;
 
       try {
-        // Save to MongoDB
-        await fetch('/api/repair/request', {
+        // 1. Save to MongoDB
+        const repRes = await fetch('/api/repair/request', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1713,51 +2221,98 @@ const { business, yangoDelivery, services } = defaultSiteData;
             yangoTierName: currentTierName,
             yangoFee: currentTierFee,
             pickupAddress: address,
-            customerName: name,
+            customerName: name || 'Client',
             customerPhone: phone,
             estimatedPrice: issuePrice
           })
         });
 
-        // Trigger PayDunya checkout tunnel
-        const items = [
-          { name: `Diagnostic & Réparation ${brand} ${model}`, quantity: 1, unit_price: issuePrice, total_price: issuePrice }
-        ];
-        if (withPickup) {
-          items.push({ name: `Collecte Yango aller (${currentTierName})`, quantity: 1, unit_price: currentTierFee, total_price: currentTierFee });
-        }
-        if (withReturn) {
-          items.push({ name: `Livraison Yango retour (${currentTierName})`, quantity: 1, unit_price: currentTierFee, total_price: currentTierFee });
-        }
+        const repData = await repRes.json();
+        const orderRef = repData.orderRef || '';
 
-        const checkoutRes = await fetch('/api/checkout/create', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            category: 'reparation',
-            title: `Réparation ${brand} ${model} ${coursesCount > 0 ? `+ Coursier (${coursesCount} trajet)` : ''}`,
-            amount: total,
-            customerName: name,
-            customerPhone: phone,
-            pickupType: coursesCount > 0 ? 'yango' : 'comptoir',
-            deliveryAddress: address,
-            items
-          })
-        });
+        // 2. Prepare WhatsApp message & open WhatsApp
+        const waLines = [
+          "⚡ *DEMANDE DE RÉPARATION TECH EXPRESS*",
+          "",
+          `👤 *Client :* ${name || 'Non précisé'}`,
+          `📞 *Téléphone :* ${phone}`,
+          `📱 *Appareil :* ${brand} ${model} (${deviceType})`,
+          `🔧 *Panne :* ${issue}`,
+          `💰 *Diagnostic/Intervention :* ${issuePrice.toLocaleString('fr-FR')} FCFA`,
+          coursesCount > 0 ? `🛵 *Coursier Yango :* ${coursesCount} trajet(s) (${currentTierName} - ${totalYangoFee.toLocaleString('fr-FR')} FCFA)\n📍 *Adresse :* ${address}` : '🏬 *Dépôt :* Comptoir Super U Deux Plateaux',
+          `💵 *Total estimé :* ${total.toLocaleString('fr-FR')} FCFA`,
+          orderRef ? `🔖 *Réf dossier :* ${orderRef}` : '',
+          "",
+          mode === 'pay' 
+            ? "J'ai initié le règlement en ligne. Merci de préparer la prise en charge !"
+            : "Bonjour, je souhaite valider la prise en charge de mon appareil au Super U."
+        ].filter(Boolean).join('\n');
 
-        const chData = await checkoutRes.json();
-        if (chData.success && chData.paymentUrl) {
-          window.location.href = chData.paymentUrl;
+        const waUrl = sendToWhatsApp(waLines);
+
+        if (mode === 'whatsapp') {
+          if (resMsg) {
+            resMsg.className = 'result-msg success';
+            resMsg.innerHTML = `✅ <strong>Demande de réparation enregistrée en base de données !</strong><br/>${orderRef ? `Réf dossier : <strong>${orderRef}</strong>.<br/>` : ''}Votre demande a été transmise à nos techniciens.<br/><a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="margin-top: 0.6rem; display: inline-flex; align-items: center; gap: 0.4rem;"><span>📲 Ouvrir le dossier sur WhatsApp</span></a>`;
+          }
         } else {
-          throw new Error(chData.error || 'Erreur paiement');
+          // Trigger PayDunya checkout tunnel
+          const items = [
+            { name: `Diagnostic & Réparation ${brand} ${model}`, quantity: 1, unit_price: issuePrice, total_price: issuePrice }
+          ];
+          if (withPickup) {
+            items.push({ name: `Collecte Yango aller (${currentTierName})`, quantity: 1, unit_price: currentTierFee, total_price: currentTierFee });
+          }
+          if (withReturn) {
+            items.push({ name: `Livraison Yango retour (${currentTierName})`, quantity: 1, unit_price: currentTierFee, total_price: currentTierFee });
+          }
+
+          const checkoutRes = await fetch('/api/checkout/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              category: 'reparation',
+              title: `Réparation ${brand} ${model} ${coursesCount > 0 ? `+ Coursier (${coursesCount} trajet)` : ''}`,
+              amount: total,
+              customerName: name || 'Client',
+              customerPhone: phone,
+              pickupType: coursesCount > 0 ? 'yango' : 'comptoir',
+              deliveryAddress: address,
+              items
+            })
+          });
+
+          const chData = await checkoutRes.json();
+          if (chData.success && chData.paymentUrl) {
+            window.location.href = chData.paymentUrl;
+          } else {
+            if (resMsg) {
+              resMsg.className = 'result-msg success';
+              resMsg.innerHTML = `✅ <strong>Dossier enregistré en base (${orderRef}) !</strong><br/><a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="margin-top:0.6rem; display:inline-flex;"><span>📲 Confirmer sur WhatsApp</span></a>`;
+            }
+          }
         }
       } catch (err: any) {
         alert(`Erreur: ${err.message}`);
+      } finally {
         if (payBtn) {
           payBtn.disabled = false;
           payBtn.textContent = '💳 Payer en Ligne (PayDunya)';
         }
+        if (repairWhatsappBtn) {
+          repairWhatsappBtn.disabled = false;
+        }
       }
+    }
+
+    repairForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleRepairSubmit('pay');
+    });
+
+    repairWhatsappBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      handleRepairSubmit('whatsapp');
     });
 
     // 5. Bureautique & PAO Form with File Upload & Yango
@@ -1813,10 +2368,28 @@ const { business, yangoDelivery, services } = defaultSiteData;
           uploadedUrl = upData.secureUrl;
         }
 
-        // Checkout tunnel
+        // Prepare WhatsApp message & open WhatsApp
         const deliveryFee = withDelivery ? 1500 : 0;
         const total = printPrice + deliveryFee;
 
+        const waLines = [
+          "🖨️ *NOUVELLE COMMANDE BUREAUTIQUE & PAO*",
+          "",
+          `👤 *Client :* ${name}`,
+          `📞 *WhatsApp :* ${phone}`,
+          `📄 *Prestation :* ${printTitle}`,
+          `📝 *Instructions :* ${instructions}`,
+          `💰 *Montant :* ${printPrice.toLocaleString('fr-FR')} FCFA`,
+          withDelivery ? `🛵 *Livraison Yango :* Oui (+1 500 F) à ${deliveryAddress}` : '🏬 *Retrait :* Comptoir Super U Deux Plateaux',
+          `💵 *Total :* ${total.toLocaleString('fr-FR')} FCFA`,
+          uploadedUrl ? `📎 *Fichier transmis :* ${uploadedUrl}` : '',
+          "",
+          "Bonjour, je viens de valider ma commande d'impression/PAO au Super U. Merci de me confirmer la prise en charge !"
+        ].filter(Boolean).join('\n');
+
+        const waUrl = sendToWhatsApp(waLines);
+
+        // Checkout tunnel
         const res = await fetch('/api/checkout/create', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1840,7 +2413,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
         } else {
           if (resMsg) {
             resMsg.className = 'result-msg success';
-            resMsg.innerHTML = `✅ <strong>Document transmis au laboratoire Bureautique Super U !</strong><br/>Nous préparons vos tirages. Contact au ${phone}.`;
+            resMsg.innerHTML = `✅ <strong>Document enregistré en base et transmis au laboratoire Bureautique Super U !</strong><br/>Nous préparons vos tirages. Contact au ${phone}.<br/><a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="margin-top: 0.6rem; display: inline-flex; align-items: center; gap: 0.4rem;"><span>📲 Ouvrir le récapitulatif sur WhatsApp</span></a>`;
           }
         }
       } catch (err: any) {
@@ -1868,8 +2441,19 @@ const { business, yangoDelivery, services } = defaultSiteData;
         });
         const data = await res.json();
         if (data.success && resMsg) {
+          const waLines = [
+            "🛍️ *DEMANDE DE DISPONIBILITÉ / RAPPEL BOUTIQUE*",
+            "",
+            `🔍 *Article recherché :* ${item}`,
+            `📞 *Numéro de rappel :* ${phone}`,
+            "",
+            "Bonjour Business Center Prestige Services, je souhaite vérifier la disponibilité de cet article en rayon au Super U Deux Plateaux."
+          ].join('\n');
+
+          const waUrl = sendToWhatsApp(waLines);
+
           resMsg.className = 'result-msg success';
-          resMsg.textContent = '✅ Demande enregistrée ! Notre conseiller vous appelle sous 15 minutes.';
+          resMsg.innerHTML = `✅ <strong>Demande enregistrée en base !</strong> Notre conseiller vous appelle sous 15 minutes.<br/><a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="margin-top:0.5rem; display:inline-flex; align-items:center; gap:0.4rem;"><span>📲 Échanger directement sur WhatsApp</span></a>`;
           cbForm.reset();
         }
       } catch (e) {
@@ -1880,16 +2464,109 @@ const { business, yangoDelivery, services } = defaultSiteData;
       }
     });
 
-    // 7. FastPass Form submit
+    // 7. Mobile Money FastPass Form: Dynamic Operation & Submit
     const fpForm = document.getElementById('fastpass-form') as HTMLFormElement;
+    const fpOpSelect = document.getElementById('fp-operation') as HTMLSelectElement;
+
+    function updateMobileMoneyUI() {
+      const op = fpOpSelect?.value || 'depot';
+      const benefSection = document.getElementById('fp-beneficiary-section');
+      const benefStepTitle = document.getElementById('fp-beneficiary-step-title');
+      const recipientInput = document.getElementById('fp-recipient') as HTMLInputElement;
+      const recipientNameInput = document.getElementById('fp-recipient-name') as HTMLInputElement;
+      const recipientLabel = document.getElementById('fp-recipient-label');
+      const recipientNameLabel = document.getElementById('fp-recipient-name-label');
+      const clientStepNum = document.getElementById('fp-client-step-num');
+      const clientStepTitle = document.getElementById('fp-client-step-title');
+      const clientNameLabel = document.getElementById('fp-client-name-label');
+      const phoneLabel = document.getElementById('fp-phone-label');
+      const phoneInput = document.getElementById('fp-phone') as HTMLInputElement;
+      const guideText = document.getElementById('fp-guide-text');
+      const amountLabel = document.getElementById('fp-amount-label');
+      const btnLabel = document.getElementById('btn-fp-label');
+
+      if (op === 'retrait') {
+        // RETRAIT D'ARGENT: Hide beneficiary block completely!
+        if (benefSection) benefSection.style.display = 'none';
+        if (recipientInput) {
+          recipientInput.required = false;
+          recipientInput.value = '';
+        }
+        if (recipientNameInput) {
+          recipientNameInput.required = false;
+          recipientNameInput.value = '';
+        }
+
+        if (clientStepNum) clientStepNum.textContent = '2';
+        if (clientStepTitle) clientStepTitle.textContent = 'Vos Coordonnées (Titulaire du Compte)';
+        if (clientNameLabel) clientNameLabel.textContent = 'Votre Nom complet (titulaire)';
+        if (phoneLabel) phoneLabel.textContent = 'Votre Numéro de compte / téléphone (à débiter)';
+        if (phoneInput) phoneInput.placeholder = 'Ex: 0707070707 (numéro du compte)';
+        if (amountLabel) amountLabel.textContent = 'Montant à retirer (FCFA)';
+        if (guideText) {
+          guideText.innerHTML = '<strong>Retrait d\'espèces :</strong> Aucun bénéficiaire requis, vous retirez depuis votre propre compte. Présentez votre pièce d\'identité et validez le code de retrait sur votre téléphone au guichet.';
+        }
+        if (btnLabel) btnLabel.textContent = '⚡ Valider & Obtenir mon Coupe-File Retrait';
+      } else if (op === 'transfert') {
+        // ENVOI / TRANSFERT A UN TIERS
+        if (benefSection) benefSection.style.display = 'block';
+        if (recipientInput) recipientInput.required = true;
+        if (recipientNameInput) recipientNameInput.required = true;
+
+        if (benefStepTitle) benefStepTitle.textContent = 'Informations Destinataire (Tiers)';
+        if (recipientLabel) recipientLabel.textContent = 'Numéro de téléphone du destinataire';
+        if (recipientNameLabel) recipientNameLabel.textContent = 'Nom complet du destinataire';
+        if (clientStepNum) clientStepNum.textContent = '3';
+        if (clientStepTitle) clientStepTitle.textContent = 'Vos Coordonnées (Expéditeur)';
+        if (clientNameLabel) clientNameLabel.textContent = 'Votre Nom (expéditeur)';
+        if (phoneLabel) phoneLabel.textContent = 'Votre Numéro de téléphone / WhatsApp';
+        if (phoneInput) phoneInput.placeholder = '+225 07...';
+        if (amountLabel) amountLabel.textContent = 'Montant à transférer (FCFA)';
+        if (guideText) {
+          guideText.innerHTML = '<strong>Envoi / Transfert à un tiers :</strong> Renseignez le numéro et le nom du destinataire. Un reçu officiel horodaté vous sera remis au guichet.';
+        }
+        if (btnLabel) btnLabel.textContent = '⚡ Obtenir mon Coupe-File Transfert';
+      } else {
+        // DEPOT D'ARGENT (Default)
+        if (benefSection) benefSection.style.display = 'block';
+        if (recipientInput) recipientInput.required = true;
+        if (recipientNameInput) recipientNameInput.required = true;
+
+        if (benefStepTitle) benefStepTitle.textContent = 'Compte Bénéficiaire (à créditer)';
+        if (recipientLabel) recipientLabel.textContent = 'Numéro du compte à créditer';
+        if (recipientNameLabel) recipientNameLabel.textContent = 'Nom complet du titulaire bénéficiaire';
+        if (clientStepNum) clientStepNum.textContent = '3';
+        if (clientStepTitle) clientStepTitle.textContent = 'Vos Coordonnées (Déposant)';
+        if (clientNameLabel) clientNameLabel.textContent = 'Votre Nom (déposant)';
+        if (phoneLabel) phoneLabel.textContent = 'Votre Numéro WhatsApp (reçu de confirmation)';
+        if (phoneInput) phoneInput.placeholder = '+225 07...';
+        if (amountLabel) amountLabel.textContent = 'Montant du dépôt (FCFA)';
+        if (guideText) {
+          guideText.innerHTML = '<strong>Dépôt en espèces :</strong> Précisez le numéro du compte à créditer et le nom du titulaire. Le nom sera vérifié par sécurité au guichet.';
+        }
+        if (btnLabel) btnLabel.textContent = '⚡ Obtenir mon Code Coupe-File Dépôt';
+      }
+    }
+
+    fpOpSelect?.addEventListener('change', updateMobileMoneyUI);
+    updateMobileMoneyUI();
+
     fpForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const op = (document.getElementById('fp-operation') as HTMLSelectElement)?.value;
+      const op = fpOpSelect?.value || 'depot';
       const oper = (document.getElementById('fp-operator') as HTMLSelectElement)?.value;
       const amount = parseInt((document.getElementById('fp-amount') as HTMLInputElement)?.value || '0', 10);
       const recipient = (document.getElementById('fp-recipient') as HTMLInputElement)?.value;
+      const recipientName = (document.getElementById('fp-recipient-name') as HTMLInputElement)?.value;
+      const clientName = (document.getElementById('fp-client-name') as HTMLInputElement)?.value;
       const phone = (document.getElementById('fp-phone') as HTMLInputElement)?.value;
       const resMsg = document.getElementById('fp-result-msg');
+      const submitBtn = document.getElementById('btn-fp-submit') as HTMLButtonElement;
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Génération du code...</span>';
+      }
 
       try {
         const res = await fetch('/api/fastpass/register', {
@@ -1899,20 +2576,49 @@ const { business, yangoDelivery, services } = defaultSiteData;
             operationType: op,
             operator: oper,
             amount,
-            recipientPhone: recipient,
-            customerPhone: phone
+            recipientPhone: op === 'retrait' ? phone : (recipient || phone),
+            recipientName: op === 'retrait' ? clientName : recipientName,
+            customerPhone: phone,
+            customerName: clientName
           })
         });
 
         const data = await res.json();
         if (data.success && resMsg) {
+          const opLabel = op === 'retrait' ? 'Retrait d\'espèces' : op === 'transfert' ? 'Transfert à un tiers' : 'Dépôt d\'espèces';
+          const waLines = [
+            "⚡ *COUPE-FILE VIP MOBILE MONEY - SUPER U*",
+            "",
+            `🎟️ *Code Coupe-File :* ${data.fastpassCode}`,
+            `📱 *Réseau :* ${oper.toUpperCase()}`,
+            `🔄 *Opération :* ${opLabel}`,
+            `💵 *Montant :* ${amount.toLocaleString('fr-FR')} FCFA`,
+            op !== 'retrait' ? `🎯 *Bénéficiaire :* ${recipientName || 'Non spécifié'} (${recipient || phone})` : '',
+            `👤 *Déposant / Client :* ${clientName}`,
+            `📞 *WhatsApp :* ${phone}`,
+            "",
+            "Bonjour, j'ai généré mon coupe-file en ligne. Je me présente au guichet agréé Super U Deux Plateaux."
+          ].filter(Boolean).join('\n');
+
+          const waUrl = sendToWhatsApp(waLines);
+
           resMsg.className = 'result-msg success';
-          resMsg.innerHTML = `🎉 <strong>Code Coupe-File VIP généré : <span style="font-size:1.2rem; color:#d4af37;">${data.fastpassCode}</span></strong><br/>Présentez ce code directement au guichet Super U Deux Plateaux pour passer prioritairement sans attente.`;
+          resMsg.innerHTML = `🎉 <strong>Code Coupe-File ${opLabel} VIP généré : <span style="font-size:1.25rem; color:#d4af37;">${data.fastpassCode}</span></strong><br/>Enregistré avec succès en base de données ! Présentez ce code au guichet Super U Deux Plateaux.<br/><a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="margin-top:0.6rem; display:inline-flex; align-items:center; gap:0.4rem;"><span>📲 Conserver mon ticket sur WhatsApp</span></a>`;
+          fpForm.reset();
+          updateMobileMoneyUI();
+        } else if (resMsg) {
+          resMsg.className = 'result-msg error';
+          resMsg.textContent = data.error || 'Échec de génération du code.';
         }
       } catch (e: any) {
         if (resMsg) {
           resMsg.className = 'result-msg error';
           resMsg.textContent = 'Échec de génération du code.';
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span id="btn-fp-label">${op === 'retrait' ? '⚡ Valider & Obtenir mon Coupe-File Retrait' : op === 'transfert' ? '⚡ Obtenir mon Coupe-File Transfert' : '⚡ Obtenir mon Code Coupe-File Dépôt'}</span>`;
         }
       }
     });
@@ -1930,6 +2636,64 @@ const { business, yangoDelivery, services } = defaultSiteData;
           }
         }
       });
+    });
+
+    // 9. Interactive Hub Modal Controls
+    const hubModal = document.getElementById('modal-interactive-hub') as HTMLDialogElement | null;
+    const closeHubBtn = document.getElementById('close-hub-modal-btn');
+
+    if (hubModal) {
+      closeHubBtn?.addEventListener('click', () => {
+        hubModal.close();
+      });
+
+      // Close on backdrop click
+      hubModal.addEventListener('click', (e) => {
+        const rect = hubModal.getBoundingClientRect();
+        const isInDialog = (
+          rect.top <= e.clientY &&
+          e.clientY <= rect.top + rect.height &&
+          rect.left <= e.clientX &&
+          e.clientX <= rect.left + rect.width
+        );
+        if (!isInDialog) {
+          hubModal.close();
+        }
+      });
+    }
+
+    // Connect all open-interactive-hub-trigger, card-trigger-hub-btn, and links to #service-hub
+    function handleHubTrigger(btn: HTMLElement, e?: Event) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const targetTab = btn.getAttribute('data-hub-target') || btn.getAttribute('data-tab');
+      if (hubModal) {
+        if (!hubModal.open) {
+          hubModal.showModal();
+        }
+        if (targetTab) {
+          const tabBtn = hubModal.querySelector(`.hub-tab-btn[data-hub-target="${targetTab}"]`) as HTMLButtonElement | null;
+          tabBtn?.click();
+        }
+        setTimeout(() => {
+          if (leafletMap) leafletMap.invalidateSize();
+        }, 200);
+      }
+    }
+
+    // Direct binding on existing elements
+    document.querySelectorAll<HTMLElement>('.open-interactive-hub-trigger, .card-trigger-hub-btn, a[href="#service-hub"]').forEach(btn => {
+      btn.addEventListener('click', (e) => handleHubTrigger(btn, e));
+    });
+
+    // Delegated click handler on document to guarantee any dynamically loaded / clicked trigger works
+    document.addEventListener('click', (e: MouseEvent) => {
+      const trigger = (e.target as HTMLElement)?.closest<HTMLElement>('.open-interactive-hub-trigger, .card-trigger-hub-btn, a[href="#service-hub"]');
+      if (trigger) {
+        handleHubTrigger(trigger, e);
+      }
     });
   }
 

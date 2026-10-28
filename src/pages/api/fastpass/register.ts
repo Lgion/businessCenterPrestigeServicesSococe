@@ -11,6 +11,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       operator = 'wave',
       amount = 0,
       recipientPhone = '',
+      recipientName = '',
       customerPhone = '',
       customerName = '',
       notes = ''
@@ -48,6 +49,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       operator,
       amount,
       recipientPhone,
+      recipientName,
       customerPhone,
       customerName,
       notes,

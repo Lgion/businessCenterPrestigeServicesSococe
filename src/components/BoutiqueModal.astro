@@ -41,13 +41,19 @@ const { boutiqueProducts, business } = defaultSiteData;
     <div class="boutique-pillars-bar" role="tablist" aria-label="Choisir le rayon">
       <button type="button" class="pillar-tab active" data-pillar="all" role="tab" aria-selected="true">
         <span class="tab-icon">🌟</span>
-        <span>Tous les Articles ({boutiqueProducts.length})</span>
+        <span class="tab-main">
+          <span class="tab-text-desktop">Tous les Articles ({boutiqueProducts.length})</span>
+          <span class="tab-text-mobile">Tous ({boutiqueProducts.length})</span>
+        </span>
       </button>
 
       <button type="button" class="pillar-tab" data-pillar="hightech" role="tab" aria-selected="false">
         <span class="tab-icon">⚡</span>
         <div class="tab-texts">
-          <span class="tab-main">Rayon 1 : High-Tech & Gaming</span>
+          <span class="tab-main">
+            <span class="tab-text-desktop">Rayon 1 : High-Tech & Gaming</span>
+            <span class="tab-text-mobile">High-Tech</span>
+          </span>
           <span class="tab-sub">Manettes PS4/PS5, Câbles, 35W, Power Banks</span>
         </div>
       </button>
@@ -55,7 +61,10 @@ const { boutiqueProducts, business } = defaultSiteData;
       <button type="button" class="pillar-tab" data-pillar="maroquinerie" role="tab" aria-selected="false">
         <span class="tab-icon">👜</span>
         <div class="tab-texts">
-          <span class="tab-main">Rayon 2 : Maroquinerie & Montres</span>
+          <span class="tab-main">
+            <span class="tab-text-desktop">Rayon 2 : Maroquinerie & Montres</span>
+            <span class="tab-text-mobile">Maroquinerie</span>
+          </span>
           <span class="tab-sub">Sacs de luxe, Sacoches, Montres, Cadres</span>
         </div>
       </button>
@@ -72,7 +81,8 @@ const { boutiqueProducts, business } = defaultSiteData;
           type="text" 
           id="boutique-search-input" 
           class="boutique-search-input" 
-          placeholder="Rechercher manette, sac, montre, chargeur..." 
+          placeholder="Rechercher..." 
+          aria-label="Rechercher un article"
         />
       </div>
 
@@ -276,7 +286,7 @@ const { boutiqueProducts, business } = defaultSiteData;
 </dialog>
 
 <!-- Floating Boutique Trigger (Bottom-Left) -->
-<div class="floating-boutique-container">
+<!--div class="floating-boutique-container">
   <button 
     type="button" 
     class="fixed-boutique-btn open-boutique-trigger" 
@@ -299,7 +309,7 @@ const { boutiqueProducts, business } = defaultSiteData;
       </div>
     </div>
   </button>
-</div>
+</div-->
 
 <style>
   /* Fixed Floating Button in Bottom-Left */
@@ -548,10 +558,11 @@ const { boutiqueProducts, business } = defaultSiteData;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  @media (max-width: 768px) {
-    .boutique-pillars-bar {
-      grid-template-columns: 1fr;
-    }
+  .tab-text-mobile {
+    display: none;
+  }
+  .tab-text-desktop {
+    display: inline;
   }
 
   .pillar-tab {
@@ -1162,17 +1173,376 @@ const { boutiqueProducts, business } = defaultSiteData;
     to { opacity: 1; transform: translateY(0); }
   }
 
-  @media (max-width: 640px) {
-    .boutique-modal-footer {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.6rem;
+  @media (max-width: 768px) {
+    /* Modal Dialog Mobile: fill screen nicely with clean border */
+    .boutique-dialog {
+      width: 96vw;
+      max-height: 94dvh;
+      border-radius: 16px;
     }
-    .checkout-fields-grid {
-      grid-template-columns: 1fr;
+
+    .boutique-modal-wrapper {
+      max-height: 94dvh;
+      border-radius: 16px;
     }
+
+    .tab-text-desktop {
+      display: none !important;
+    }
+
+    .tab-text-mobile {
+      display: inline !important;
+    }
+
+    /* ========================================================
+       TOP BLOCKS (HEADER + PILLARS + TOOLBAR) <= 100PX TOTAL
+       STUCK / FIXED AT THE TOP OF THE SCREEN
+       ======================================================== */
+
+    /* 1. Modal Header (36px) */
+    .boutique-modal-header {
+      padding: 0.35rem 0.75rem;
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+      flex-shrink: 0;
+    }
+
+    .boutique-head-brand {
+      gap: 0.45rem;
+    }
+
+    .boutique-head-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .boutique-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .boutique-sub {
+      display: none !important;
+    }
+
+    .boutique-head-actions {
+      gap: 0.35rem;
+    }
+
+    .btq-cart-btn {
+      height: 28px;
+      padding: 0 0.55rem;
+      font-size: 0.72rem;
+      gap: 0.3rem;
+      border-radius: 14px;
+    }
+
     .cart-label {
       display: none;
+    }
+
+    .cart-icon {
+      font-size: 0.88rem;
+      line-height: 1;
+    }
+
+    .cart-count-badge {
+      font-size: 0.65rem;
+      padding: 0.05rem 0.35rem;
+    }
+
+    .boutique-close-btn {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      padding: 0;
+    }
+
+    .boutique-close-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* 2. Rayons Switcher (30px) */
+    .boutique-pillars-bar {
+      display: flex !important;
+      flex-direction: row !important;
+      grid-template-columns: none !important;
+      gap: 0.3rem !important;
+      padding: 0.2rem 0.65rem !important;
+      height: 30px !important;
+      min-height: 30px !important;
+      max-height: 30px !important;
+      background: rgba(8, 18, 36, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .pillar-tab {
+      flex: 1;
+      height: 26px;
+      padding: 0 0.35rem;
+      justify-content: center;
+      align-items: center;
+      gap: 0.25rem;
+      border-radius: 7px;
+    }
+
+    .pillar-tab .tab-icon {
+      font-size: 0.85rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .pillar-tab .tab-texts {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pillar-tab .tab-main {
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .pillar-tab .tab-sub {
+      display: none !important;
+    }
+
+    /* 3. Filters & Search Toolbar (34px) */
+    .boutique-toolbar {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 0.45rem !important;
+      padding: 0.25rem 0.65rem !important;
+      height: 34px !important;
+      min-height: 34px !important;
+      max-height: 34px !important;
+      background: rgba(6, 14, 28, 0.85);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+      flex-shrink: 0;
+    }
+
+    .boutique-search-box {
+      flex: 0 0 115px;
+      min-width: 110px;
+      max-width: 125px;
+      height: 26px;
+      padding: 0 0.5rem;
+      gap: 0.3rem;
+      border-radius: 13px;
+      background: rgba(14, 34, 64, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .boutique-search-box svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .boutique-search-input {
+      font-size: 0.72rem;
+      line-height: 1;
+    }
+
+    .boutique-categories-bar {
+      display: flex;
+      flex: 1;
+      gap: 0.35rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 0 0.25rem 0 0;
+      margin: 0;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .boutique-categories-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .btq-cat-btn {
+      height: 24px;
+      padding: 0 0.6rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border-radius: 12px;
+      flex-shrink: 0;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* ========================================================
+       BODY & PRODUCTS GRID (REST OF SCREEN HEIGHT)
+       FULL WIDTH READABLE LUXURY CARDS - NO TRUNCATION
+       ======================================================== */
+    .boutique-body {
+      padding: 0.75rem 0.65rem;
+      flex: 1;
+    }
+
+    .boutique-products-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .btq-item-card {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 135px;
+      background: rgba(10, 24, 46, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .btq-item-media {
+      flex: 0 0 115px;
+      width: 115px;
+      height: auto;
+      min-height: 135px;
+      position: relative;
+    }
+
+    .btq-item-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .btq-badge-tag {
+      font-size: 0.58rem;
+      padding: 0.12rem 0.35rem;
+      top: 5px;
+      right: 5px;
+    }
+
+    .btq-pillar-tag {
+      font-size: 0.55rem;
+      padding: 0.1rem 0.3rem;
+      bottom: 5px;
+      left: 5px;
+    }
+
+    .btq-item-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.65rem 0.75rem;
+      gap: 0.3rem;
+    }
+
+    .btq-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      margin-bottom: 0.1rem;
+    }
+
+    .btq-stock-indicator {
+      font-size: 0.66rem;
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .btq-price-tag {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--gold-300);
+    }
+
+    .btq-item-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      display: block;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      margin: 0;
+    }
+
+    .btq-item-desc {
+      display: -webkit-box !important;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 0.73rem;
+      line-height: 1.35;
+      color: var(--ivory-muted);
+      margin: 0;
+    }
+
+    .btq-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.2rem;
+    }
+
+    .btq-add-cart-btn {
+      flex: 1;
+      height: 30px;
+      padding: 0 0.65rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .btq-wa-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 7px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modal Footer Note Compact */
+    .boutique-modal-footer {
+      padding: 0.4rem 0.75rem;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .footer-note {
+      font-size: 0.65rem;
+      line-height: 1.2;
+    }
+
+    .footer-ask-btn {
+      padding: 0.25rem 0.55rem;
+      font-size: 0.65rem;
+      white-space: nowrap;
+    }
+
+    .checkout-fields-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

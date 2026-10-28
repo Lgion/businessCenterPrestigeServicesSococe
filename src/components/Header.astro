@@ -37,7 +37,10 @@ if (userId) {
     <div class="announcement-bar" id="announcement-bar">
       <div class="container announcement-content">
         <div class="announcement-left">
-          <span class="announcement-badge">{announcement.badge}</span>
+          <span class="announcement-badge">
+            <span class="badge-desktop">{announcement.badge}</span>
+            <span class="badge-mobile">SUPER U</span>
+          </span>
           <span class="announcement-text" data-admin-bind="announcementText">{announcement.text}</span>
         </div>
         <div class="announcement-right">
@@ -111,10 +114,14 @@ if (userId) {
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-name font-serif" data-admin-bind="name">{business.name}</span>
+          <div class="brand-name-wrap">
+            <span class="brand-name brand-name-desktop font-serif" data-admin-bind="name">{business.name}</span>
+            <span class="brand-name brand-name-mobile font-serif" data-admin-bind="shortName">{business.shortName || "Prestige Services"}</span>
+          </div>
           <span class="brand-sub">
             <span class="location-dot"></span>
-            <span data-admin-bind="shortAddress">{business.shortAddress}</span>
+            <span class="brand-sub-desktop" data-admin-bind="shortAddress">{business.shortAddress}</span>
+            <span class="brand-sub-mobile">Super U Deux Plateaux</span>
           </span>
         </div>
       </a>
@@ -130,7 +137,7 @@ if (userId) {
 
       <!-- Right Header Actions -->
       <div class="nav-actions">
-        <!-- Live Open Status -->
+        <!-- Live Open Status (Desktop Only) -->
         <div class="live-status-pill status-open">
           <span class="status-dot open"></span>
           <span>Ouvert • Super U</span>
@@ -149,11 +156,12 @@ if (userId) {
           <span class="header-cart-badge" id="header-cart-count">0</span>
         </button>
 
-        <!-- Wave Payment Button (Audio requirement) -->
+        <!-- Wave Payment Button (Desktop / Tablet) -->
         <button 
           type="button" 
           class="btn-header-wave open-wave-modal-trigger"
           aria-label="Paiement Wave"
+          title="Paiement rapide Wave"
         >
           <svg class="header-wave-icon" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
@@ -161,15 +169,15 @@ if (userId) {
           <span class="wave-btn-text">Paiement Wave</span>
         </button>
 
-        <!-- Clerk Authentication Button (Desktop) -->
+        <!-- Clerk Authentication Button -->
         <div class="header-auth-container">
           <Show when="signed-out">
-            <SignInButton mode="modal" class="btn-header-auth" aria-label="Connexion Espace Membre ou Admin">
+            <SignInButton mode="modal" class="btn-header-auth" aria-label="Connexion Espace Membre ou Admin" title="Se connecter">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
               </svg>
-              <span>Connexion</span>
+              <span class="auth-btn-label">Connexion</span>
             </SignInButton>
           </Show>
           <Show when="signed-in">
@@ -185,7 +193,7 @@ if (userId) {
           </Show>
         </div>
 
-        <!-- WhatsApp Header CTA -->
+        <!-- WhatsApp Header CTA (Desktop Only) -->
         <a 
           href={`https://wa.me/225${business.whatsapp}?text=${encodeURIComponent(business.whatsappPreFilled)}`}
           class="btn-header-whatsapp"
@@ -196,7 +204,14 @@ if (userId) {
         </a>
 
         <!-- Mobile Menu Toggle Button -->
-        <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Ouvrir le menu">
+        <button 
+          type="button" 
+          class="mobile-menu-toggle" 
+          id="mobile-menu-toggle" 
+          aria-label="Ouvrir le menu de navigation"
+          aria-controls="mobile-drawer"
+          aria-expanded="false"
+        >
           <span class="hamburger-bar"></span>
           <span class="hamburger-bar"></span>
           <span class="hamburger-bar"></span>
@@ -206,42 +221,71 @@ if (userId) {
   </div>
 
   <!-- Mobile Drawer Menu -->
-  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu de navigation mobile">
     <div class="mobile-drawer-backdrop" id="drawer-backdrop"></div>
     <div class="mobile-drawer-content">
       <div class="mobile-drawer-header">
-        <div class="brand-text">
-          <span class="brand-name font-serif">{business.shortName}</span>
-          <span class="brand-sub">{business.shortAddress}</span>
+        <div class="drawer-brand-wrap">
+          <div class="logo-crest drawer-crest">
+            <svg viewBox="0 0 44 44" fill="none" class="crest-svg" xmlns="http://www.w3.org/2000/svg">
+              <rect width="44" height="44" rx="12" fill="url(#navyGradD)"/>
+              <rect x="1.5" y="1.5" width="41" height="41" rx="10.5" stroke="url(#goldGradD)" stroke-width="1.5"/>
+              <path d="M15 13L22 9L29 13L26 17H18L15 13Z" fill="url(#goldGradD)"/>
+              <text x="22" y="32" font-family="'Playfair Display', serif" font-weight="800" font-size="14" fill="url(#goldGradD)" text-anchor="middle" letter-spacing="0.5">BCPS</text>
+              <defs>
+                <linearGradient id="navyGradD" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0E223F"/>
+                  <stop offset="1" stop-color="#050D1A"/>
+                </linearGradient>
+                <linearGradient id="goldGradD" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FFE082"/>
+                  <stop offset="0.5" stop-color="#D4AF37"/>
+                  <stop offset="1" stop-color="#996515"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name font-serif">{business.shortName || "Prestige Services"}</span>
+            <span class="brand-sub">
+              <span class="location-dot"></span>
+              <span>Super U Deux Plateaux</span>
+            </span>
+          </div>
         </div>
         <button type="button" class="mobile-drawer-close" id="drawer-close" aria-label="Fermer le menu">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
 
-      <nav class="mobile-nav-links">
+      <nav class="mobile-nav-links" aria-label="Liens mobiles">
         <a href="#services" class="mobile-nav-link">
           <span class="link-number">01</span>
-          <span>Nos 5 Pôles de Services</span>
+          <span class="link-text">Nos 5 Pôles d'Excellence</span>
+          <span class="link-chevron">→</span>
         </a>
         <a href="#saison" class="mobile-nav-link">
           <span class="link-number">02</span>
-          <span>Vitrine Saisonnière</span>
+          <span class="link-text">Vitrine Saisonnière</span>
+          <span class="link-chevron">→</span>
         </a>
         <a href="#tarifs" class="mobile-nav-link">
           <span class="link-number">03</span>
-          <span>Tarifs & Devis Express</span>
+          <span class="link-text">Tarifs & Devis Express</span>
+          <span class="link-chevron">→</span>
         </a>
         <a href="#super-u" class="mobile-nav-link">
           <span class="link-number">04</span>
-          <span>Localisation Super U Deux Plateaux</span>
+          <span class="link-text">Localisation Super U Deux Plateaux</span>
+          <span class="link-chevron">→</span>
         </a>
         <a href="#contact" class="mobile-nav-link">
           <span class="link-number">05</span>
-          <span>Contact & Horaires</span>
+          <span class="link-text">Contact & Horaires (09h-20h)</span>
+          <span class="link-chevron">→</span>
         </a>
       </nav>
 
@@ -280,7 +324,7 @@ if (userId) {
         </button>
 
         <!-- Wave Pay Mobile CTA -->
-        <button type="button" class="btn btn-wave w-100 open-wave-modal-trigger">
+        <button type="button" class="btn btn-wave w-100 open-wave-modal-trigger" id="mobile-drawer-wave-btn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
           </svg>
@@ -312,16 +356,22 @@ if (userId) {
     top: 0;
     z-index: 1000;
     width: 100%;
-    background: rgba(6, 14, 26, 0.88);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: rgba(6, 14, 26, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-bottom: 1px solid rgba(212, 175, 55, 0.18);
-    transition: background 0.3s ease, box-shadow 0.3s ease;
+    transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .site-header.drawer-open,
+  .site-header:has(.mobile-drawer.open) {
+    z-index: 100000;
   }
 
   .site-header.scrolled {
-    background: rgba(5, 13, 26, 0.96);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(212, 175, 55, 0.2);
+    background: rgba(5, 13, 26, 0.98);
+    border-bottom-color: rgba(212, 175, 55, 0.28);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(212, 175, 55, 0.15);
   }
 
   /* Announcement Bar */
@@ -329,7 +379,7 @@ if (userId) {
     background: linear-gradient(90deg, #071529 0%, #0d223f 50%, #071529 100%);
     border-bottom: 1px solid rgba(212, 175, 55, 0.2);
     font-size: 0.78rem;
-    padding: 0.4rem 0;
+    padding: 0.38rem 0;
     color: var(--ivory-muted);
   }
 
@@ -347,6 +397,7 @@ if (userId) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    min-width: 0;
   }
 
   .announcement-badge {
@@ -358,10 +409,23 @@ if (userId) {
     border-radius: var(--radius-full);
     letter-spacing: 0.05em;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .badge-mobile {
+    display: none;
+  }
+
+  .badge-desktop {
+    display: inline;
   }
 
   .announcement-text {
     font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .announcement-right {
@@ -444,25 +508,17 @@ if (userId) {
     color: var(--navy-950);
   }
 
-  @media (max-width: 768px) {
-    .announcement-left {
-      max-width: 100%;
-    }
-    .announcement-right {
-      display: none;
-    }
-  }
-
   /* Main Navbar */
   .main-navbar {
-    padding: 0.75rem 0;
+    padding: 0.7rem 0;
   }
 
   .nav-content {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 1.2rem;
+    width: 100%;
   }
 
   /* Brand */
@@ -471,12 +527,19 @@ if (userId) {
     align-items: center;
     gap: 0.85rem;
     text-decoration: none;
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   .logo-crest {
     width: 44px;
     height: 44px;
     flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+
+  .brand-logo:hover .logo-crest {
+    transform: scale(1.04);
   }
 
   .crest-svg {
@@ -488,6 +551,15 @@ if (userId) {
   .brand-text {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    justify-content: center;
+  }
+
+  .brand-name-wrap {
+    display: flex;
+    align-items: center;
+    min-width: 0;
   }
 
   .brand-name {
@@ -496,6 +568,13 @@ if (userId) {
     color: #ffffff;
     letter-spacing: -0.01em;
     line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-name-mobile {
+    display: none;
   }
 
   .brand-sub {
@@ -505,6 +584,14 @@ if (userId) {
     align-items: center;
     gap: 0.35rem;
     font-weight: 500;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub-mobile {
+    display: none;
   }
 
   .location-dot {
@@ -512,22 +599,25 @@ if (userId) {
     height: 6px;
     border-radius: 50%;
     background-color: var(--gold-500);
+    flex-shrink: 0;
   }
 
-  /* Nav Links */
+  /* Desktop Nav Links */
   .desktop-nav {
     display: flex;
     align-items: center;
-    gap: 1.6rem;
+    gap: 1.5rem;
+    flex-shrink: 0;
   }
 
   .nav-link {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: var(--ivory-muted);
     transition: all 0.2s ease;
     position: relative;
     padding: 0.25rem 0;
+    white-space: nowrap;
   }
 
   .nav-link::after {
@@ -549,27 +639,30 @@ if (userId) {
     width: 100%;
   }
 
-  /* Actions */
+  /* Actions Container */
   .nav-actions {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.65rem;
+    flex-shrink: 0;
   }
 
+  /* Cart Trigger Button */
   .btn-header-cart {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(14, 34, 64, 0.8) 100%);
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.18) 0%, rgba(14, 34, 64, 0.85) 100%);
     color: #ffffff;
     font-size: 0.88rem;
     font-weight: 700;
     padding: 0.55rem 0.95rem;
     border-radius: var(--radius-full);
-    border: 1.5px solid rgba(212, 175, 55, 0.5);
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
     cursor: pointer;
     transition: all 0.25s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    position: relative;
   }
 
   .btn-header-cart:hover {
@@ -577,7 +670,7 @@ if (userId) {
     color: var(--navy-950);
     border-color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.45);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
   }
 
   .btn-header-cart:hover .header-cart-badge {
@@ -588,6 +681,7 @@ if (userId) {
 
   .header-cart-icon {
     font-size: 1.05rem;
+    line-height: 1;
   }
 
   .header-cart-badge {
@@ -607,28 +701,7 @@ if (userId) {
     transition: all 0.2s ease;
   }
 
-  .mobile-header-cart-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    font-weight: 800;
-  }
-
-  .mobile-cart-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
-    border-radius: 11px;
-    background: var(--navy-950);
-    color: #f6d365;
-    font-size: 0.76rem;
-    font-weight: 900;
-  }
-
+  /* Wave Payment Button */
   .btn-header-wave {
     display: inline-flex;
     align-items: center;
@@ -642,6 +715,7 @@ if (userId) {
     box-shadow: 0 4px 14px rgba(0, 134, 229, 0.35);
     border: 1px solid rgba(255, 255, 255, 0.25);
     transition: all 0.2s ease;
+    white-space: nowrap;
   }
 
   .btn-header-wave:hover {
@@ -655,6 +729,7 @@ if (userId) {
     height: 18px;
   }
 
+  /* WhatsApp Header CTA */
   .btn-header-whatsapp {
     display: inline-flex;
     align-items: center;
@@ -666,6 +741,7 @@ if (userId) {
     padding: 0.55rem 1rem;
     border-radius: var(--radius-full);
     transition: all 0.2s ease;
+    white-space: nowrap;
   }
 
   .btn-header-whatsapp:hover {
@@ -673,154 +749,6 @@ if (userId) {
     color: #ffffff;
     border-color: #25d366;
     box-shadow: 0 4px 14px rgba(37, 211, 102, 0.4);
-  }
-
-  .mobile-menu-toggle {
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    width: 38px;
-    height: 38px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 8px;
-  }
-
-  .hamburger-bar {
-    width: 100%;
-    height: 2px;
-    background: var(--ivory);
-    border-radius: 2px;
-    transition: all 0.2s ease;
-  }
-
-  @media (max-width: 1024px) {
-    .desktop-nav {
-      display: none;
-    }
-    .mobile-menu-toggle {
-      display: flex;
-    }
-    .live-status-pill {
-      display: none;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .brand-name {
-      font-size: 0.92rem;
-    }
-    .brand-sub {
-      font-size: 0.68rem;
-    }
-    .btn-header-whatsapp {
-      display: none;
-    }
-    .wave-btn-text {
-      display: none;
-    }
-    .btn-header-wave {
-      padding: 0.55rem;
-      border-radius: 50%;
-    }
-  }
-
-  /* Mobile Drawer */
-  .mobile-drawer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 99999;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .mobile-drawer.open {
-    visibility: visible;
-    pointer-events: auto;
-  }
-
-  .mobile-drawer-backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(4, 11, 22, 0.8);
-    backdrop-filter: blur(8px);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  .mobile-drawer.open .mobile-drawer-backdrop {
-    opacity: 1;
-  }
-
-  .mobile-drawer-content {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 82%;
-    max-width: 360px;
-    height: 100%;
-    background: var(--navy-900);
-    border-left: 1px solid rgba(212, 175, 55, 0.3);
-    padding: 1.8rem 1.4rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transform: translateX(100%);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.7);
-  }
-
-  .mobile-drawer.open .mobile-drawer-content {
-    transform: translateX(0);
-  }
-
-  .mobile-drawer-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 1.2rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .mobile-drawer-close {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--ivory);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .mobile-nav-links {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1.5rem 0;
-  }
-
-  .mobile-nav-link {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--ivory);
-    padding: 0.6rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  }
-
-  .link-number {
-    font-size: 0.75rem;
-    font-family: var(--font-serif);
-    color: var(--gold-400);
-    font-weight: 700;
   }
 
   /* Desktop Header Auth */
@@ -833,7 +761,7 @@ if (userId) {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.5rem 0.95rem;
+    padding: 0.52rem 0.95rem;
     background: rgba(14, 32, 60, 0.75);
     border: 1px solid rgba(212, 175, 55, 0.35);
     border-radius: var(--radius-full);
@@ -844,6 +772,7 @@ if (userId) {
     backdrop-filter: blur(10px);
     transition: all 0.25s ease;
     font-family: inherit;
+    white-space: nowrap;
   }
 
   .btn-header-auth:hover {
@@ -865,15 +794,444 @@ if (userId) {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
 
+  /* Mobile Menu Toggle Button */
+  .mobile-menu-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(14, 34, 64, 0.8);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    padding: 9px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .mobile-menu-toggle:hover,
+  .mobile-menu-toggle:focus-visible {
+    background: rgba(212, 175, 55, 0.15);
+    border-color: var(--gold-400);
+    outline: none;
+  }
+
+  .hamburger-bar {
+    width: 20px;
+    height: 2px;
+    background: var(--gold-300);
+    border-radius: 2px;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: center;
+  }
+
+  .mobile-menu-toggle.is-active .hamburger-bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .mobile-menu-toggle.is-active .hamburger-bar:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  .mobile-menu-toggle.is-active .hamburger-bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* ========================================================
+     RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
+     ======================================================== */
+  @media (max-width: 1024px) {
+    .desktop-nav {
+      display: none;
+    }
+    .mobile-menu-toggle {
+      display: flex;
+    }
+    .live-status-pill {
+      display: none;
+    }
+    .btn-header-whatsapp {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    /* Announcement Bar Mobile Optimization */
+    .announcement-bar {
+      padding: 0.28rem 0;
+      font-size: 0.72rem;
+    }
+
+    .announcement-content {
+      justify-content: center;
+      padding: 0 0.5rem;
+    }
+
+    .announcement-left {
+      max-width: 100%;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .badge-desktop {
+      display: none;
+    }
+
+    .badge-mobile {
+      display: inline;
+    }
+
+    .announcement-badge {
+      font-size: 0.62rem;
+      padding: 0.12rem 0.45rem;
+      letter-spacing: 0.04em;
+    }
+
+    .announcement-text {
+      font-size: 0.72rem;
+      max-width: 80%;
+    }
+
+    .announcement-right {
+      display: none;
+    }
+
+    /* Main Navbar Mobile Optimization */
+    .main-navbar {
+      padding: 0.45rem 0;
+    }
+
+    .nav-content {
+      gap: 0.55rem;
+    }
+
+    /* Brand Logo Mobile */
+    .brand-logo {
+      gap: 0.6rem;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .logo-crest {
+      width: 36px;
+      height: 36px;
+    }
+
+    .brand-name-desktop,
+    .brand-sub-desktop {
+      display: none !important;
+    }
+
+    .brand-name-mobile {
+      display: block !important;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub-mobile {
+      display: inline !important;
+      font-size: 0.69rem;
+      color: var(--gold-400);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .location-dot {
+      width: 5px;
+      height: 5px;
+    }
+
+    /* Action buttons: compact, perfectly proportioned icons */
+    .nav-actions {
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .btn-header-cart {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      justify-content: center;
+      background: rgba(14, 34, 64, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+
+    .header-cart-label {
+      display: none;
+    }
+
+    .header-cart-icon {
+      font-size: 1.12rem;
+      line-height: 1;
+    }
+
+    .header-cart-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      font-size: 0.66rem;
+      padding: 0 4px;
+      border-radius: 9px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    /* Hide Wave in top bar on mobile: floating button & drawer already present */
+    .btn-header-wave {
+      display: none !important;
+    }
+
+    /* Auth button compact mobile state */
+    .btn-header-auth {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      justify-content: center;
+      background: rgba(14, 34, 64, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .btn-header-auth svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .auth-btn-label {
+      display: none;
+    }
+
+    .header-role-badge {
+      display: none; /* Preserved inside drawer */
+    }
+
+    .header-user-badge {
+      padding: 1px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+
+    .mobile-menu-toggle {
+      width: 38px;
+      height: 38px;
+      padding: 8px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .nav-content {
+      gap: 0.4rem;
+    }
+
+    .brand-logo {
+      gap: 0.45rem;
+    }
+
+    .logo-crest {
+      width: 32px;
+      height: 32px;
+    }
+
+    .brand-name-mobile {
+      font-size: 0.86rem;
+    }
+
+    .brand-sub-mobile {
+      font-size: 0.64rem;
+    }
+
+    .nav-actions {
+      gap: 0.35rem;
+    }
+
+    .btn-header-cart,
+    .btn-header-auth,
+    .mobile-menu-toggle {
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  /* ========================================================
+     MOBILE DRAWER
+     ======================================================== */
+  .mobile-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 99999;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .mobile-drawer.open {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .mobile-drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 11, 22, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .mobile-drawer.open .mobile-drawer-backdrop {
+    opacity: 1;
+  }
+
+  .mobile-drawer-content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 86%;
+    max-width: 360px;
+    height: 100%;
+    max-height: 100dvh;
+    background: linear-gradient(180deg, #09172d 0%, #050d1a 100%);
+    border-left: 1px solid rgba(212, 175, 55, 0.28);
+    padding: 1.5rem 1.35rem calc(2rem + env(safe-area-inset-bottom, 0px)) 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -15px 0 40px rgba(0, 0, 0, 0.75);
+  }
+
+  .mobile-drawer.open .mobile-drawer-content {
+    transform: translateX(0);
+  }
+
+  .mobile-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+  }
+
+  .drawer-brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .drawer-crest {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+
+  .mobile-drawer-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--ivory);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .mobile-drawer-close:hover {
+    background: rgba(212, 175, 55, 0.2);
+    border-color: var(--gold-400);
+    color: #ffffff;
+  }
+
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.2rem 0;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ivory);
+    padding: 0.7rem 0.65rem;
+    border-radius: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    transition: all 0.2s ease;
+  }
+
+  .mobile-nav-link:hover,
+  .mobile-nav-link:focus {
+    background: rgba(212, 175, 55, 0.08);
+    color: var(--gold-300);
+    padding-left: 0.85rem;
+  }
+
+  .link-number {
+    font-size: 0.72rem;
+    font-family: var(--font-serif);
+    color: var(--gold-400);
+    font-weight: 700;
+    min-width: 20px;
+  }
+
+  .link-text {
+    flex: 1;
+  }
+
+  .link-chevron {
+    color: rgba(212, 175, 55, 0.5);
+    font-size: 0.9rem;
+    transition: transform 0.2s ease;
+  }
+
+  .mobile-nav-link:hover .link-chevron {
+    transform: translateX(3px);
+    color: var(--gold-400);
+  }
+
   .mobile-drawer-footer {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.65rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin-top: auto;
   }
 
   /* Mobile Drawer Auth */
   .mobile-clerk-auth-box {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.2rem;
     width: 100%;
   }
 
@@ -882,7 +1240,7 @@ if (userId) {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.75rem 1rem;
+    padding: 0.72rem 1rem;
     font-size: 0.88rem;
     font-weight: 700;
     border-radius: 10px;
@@ -913,6 +1271,7 @@ if (userId) {
   .mobile-clerk-user-meta {
     display: flex;
     flex-direction: column;
+    gap: 0.2rem;
   }
 
   .mobile-clerk-title {
@@ -921,9 +1280,95 @@ if (userId) {
     color: #ffffff;
   }
 
-  .mobile-clerk-sub {
-    font-size: 0.72rem;
+  .mobile-header-cart-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font-weight: 800;
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    background: var(--gold-gradient);
+    color: var(--navy-950);
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+
+  .mobile-cart-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: var(--navy-950);
+    color: #f6d365;
+    font-size: 0.76rem;
+    font-weight: 900;
+  }
+
+  .btn-wave {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #0086e5;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .btn-wave:hover {
+    background: #0077cc;
+  }
+
+  .btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: rgba(37, 211, 102, 0.15);
+    border: 1px solid rgba(37, 211, 102, 0.4);
+    color: #4ade80;
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 0.68rem 1rem;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-whatsapp:hover {
+    background: #25d366;
+    color: #ffffff;
+  }
+
+  .btn-navy-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: rgba(14, 32, 60, 0.6);
+    border: 1px solid rgba(212, 175, 55, 0.35);
     color: var(--gold-300);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.68rem 1rem;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-navy-outline:hover {
+    background: rgba(212, 175, 55, 0.15);
+    color: #ffffff;
+    border-color: var(--gold-400);
   }
 
   .w-100 {
@@ -939,32 +1384,61 @@ if (userId) {
     const drawerClose = document.getElementById('drawer-close');
     const backdrop = document.getElementById('drawer-backdrop');
     const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+    const mobileWaveBtn = document.getElementById('mobile-drawer-wave-btn');
 
     // Scroll shadow effect
     window.addEventListener('scroll', () => {
-      if (window.scrollY > 30) {
+      if (window.scrollY > 20) {
         header?.classList.add('scrolled');
       } else {
         header?.classList.remove('scrolled');
       }
-    });
+    }, { passive: true });
 
     // Mobile drawer toggle
     function openMenu() {
       drawer?.classList.add('open');
       drawer?.setAttribute('aria-hidden', 'false');
+      menuToggle?.classList.add('is-active');
+      menuToggle?.setAttribute('aria-expanded', 'true');
+      header?.classList.add('drawer-open');
       document.body.style.overflow = 'hidden';
     }
 
     function closeMenu() {
       drawer?.classList.remove('open');
       drawer?.setAttribute('aria-hidden', 'true');
+      menuToggle?.classList.remove('is-active');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+      header?.classList.remove('drawer-open');
       document.body.style.overflow = '';
     }
 
-    menuToggle?.addEventListener('click', openMenu);
+    menuToggle?.addEventListener('click', () => {
+      if (drawer?.classList.contains('open')) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    });
+
     drawerClose?.addEventListener('click', closeMenu);
     backdrop?.addEventListener('click', closeMenu);
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    mobileWaveBtn?.addEventListener('click', () => {
+      closeMenu();
+    });
+
+    // Close on Escape key
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer?.classList.contains('open')) {
+        closeMenu();
+      }
+    });
 
     // Cart synchronisation & drawer trigger
     function updateHeaderCartCount() {

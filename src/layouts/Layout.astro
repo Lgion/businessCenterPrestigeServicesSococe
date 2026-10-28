@@ -4,6 +4,7 @@ import WaveModal from '../components/WaveModal.astro';
 import FloatingActions from '../components/FloatingActions.astro';
 import BoutiqueModal from '../components/BoutiqueModal.astro';
 import ServiceModals from '../components/ServiceModals.astro';
+import ServiceInteractiveHub from '../components/ServiceInteractiveHub.astro';
 import AdminDrawer from '../components/AdminDrawer.astro';
 import { defaultSiteData } from '../data/siteData';
 import { getAssetPath } from '../utils/assets';
@@ -110,6 +111,9 @@ const schemaData = {
 
     <!-- Modals for the 4 Other Services & Floating Services Dock -->
     <ServiceModals />
+
+    <!-- Interactive Hub Modal Dialog (Direct Interaction & Express Services) -->
+    {!isFullAdmin && <ServiceInteractiveHub />}
 
     <!-- Fixed Bottom-Right Quick Action Buttons (Omitted on /admin) -->
     {!isFullAdmin && <FloatingActions />}
