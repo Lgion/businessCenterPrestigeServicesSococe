@@ -1,0 +1,797 @@
+---
+import { defaultSiteData } from '../data/siteData';
+const { business } = defaultSiteData;
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Super U Deux Plateaux Cocody Abidjan')}`;
+---
+
+<!-- Floating Quick Admin Bar (Bottom-Left, only rendered for authenticated admins/poles) -->
+<div class="quick-admin-dock" id="quick-admin-dock" aria-label="Outils rapides gérant">
+  <button
+    type="button"
+    class="quick-admin-btn"
+    data-open-quick-admin="transactions"
+    title="Ouvrir le Cahier de Transactions du magasin"
+  >
+    <span class="qa-icon">📓</span>
+    <span class="qa-label">Cahier</span>
+  </button>
+  <button
+    type="button"
+    class="quick-admin-btn qa-geo"
+    data-open-quick-admin="geolocation"
+    title="Envoyer la géolocalisation du magasin par WhatsApp"
+  >
+    <span class="qa-icon">📍</span>
+    <span class="qa-label">Géoloc</span>
+  </button>
+</div>
+
+<!-- Quick Admin Modal -->
+<dialog
+  id="quick-admin-modal"
+  class="qa-dialog"
+  aria-labelledby="qa-modal-title"
+  data-maps-url={mapsUrl}
+  data-business-name={business.name}
+  data-business-address={business.address}
+>
+  <div class="qa-modal-card">
+    <!-- Header -->
+    <div class="qa-header">
+      <div class="qa-title-wrap">
+        <span class="qa-badge">Espace Gérant</span>
+        <h3 id="qa-modal-title" class="qa-title font-serif">Outils Rapides Magasin</h3>
+      </div>
+      <button type="button" id="qa-close-btn" class="qa-close-btn" aria-label="Fermer">✕</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="qa-tabs" role="tablist">
+      <button type="button" class="qa-tab active" data-qa-tab="transactions" role="tab" aria-selected="true">
+        📓 Cahier de Transactions
+      </button>
+      <button type="button" class="qa-tab" data-qa-tab="geolocation" role="tab" aria-selected="false">
+        📍 Envoyer Géolocalisation
+      </button>
+    </div>
+
+    <!-- Tab 1: Cahier de Transactions -->
+    <div class="qa-panel active" id="qa-panel-transactions">
+      <form id="qa-tx-form" class="qa-form">
+        <div class="qa-form-grid">
+          <div class="qa-field">
+            <label for="tx-client-name">Nom du client *</label>
+            <input type="text" id="tx-client-name" required placeholder="Ex: Kouassi Jean" />
+          </div>
+          <div class="qa-field">
+            <label for="tx-client-phone">Téléphone / Contact *</label>
+            <input type="tel" id="tx-client-phone" required placeholder="Ex: 07 08 09 10 11" />
+          </div>
+          <div class="qa-field qa-span-2">
+            <label for="tx-item">Objet / Prestation *</label>
+            <input type="text" id="tx-item" required placeholder="Ex: Dépôt iPhone 13 (écran) ou Shooting photo" />
+          </div>
+          <div class="qa-field">
+            <label for="tx-total">Montant total (FCFA)</label>
+            <input type="number" id="tx-total" min="0" step="100" value="0" />
+          </div>
+          <div class="qa-field">
+            <label for="tx-advance">Avance versée (FCFA)</label>
+            <input type="number" id="tx-advance" min="0" step="100" value="0" />
+          </div>
+          <div class="qa-field">
+            <label for="tx-deposit-date">Date de dépôt</label>
+            <input type="date" id="tx-deposit-date" />
+          </div>
+          <div class="qa-field">
+            <label for="tx-pickup-date">Date de retrait prévue</label>
+            <input type="date" id="tx-pickup-date" />
+          </div>
+          <div class="qa-field qa-span-2">
+            <label for="tx-notes">Notes / Détails (optionnel)</label>
+            <input type="text" id="tx-notes" placeholder="Ex: Code déverrouillage, couleur pochette, remarque..." />
+          </div>
+        </div>
+
+        <div class="qa-form-footer">
+          <div class="qa-remaining-pill">
+            Reste à payer : <strong id="tx-remaining-preview">0 FCFA</strong>
+          </div>
+          <button type="submit" class="btn btn-gold qa-submit-btn" id="tx-submit-btn">
+            💾 Enregistrer dans le cahier
+          </button>
+        </div>
+      </form>
+
+      <!-- Transactions List -->
+      <div class="qa-list-header">
+        <input type="search" id="tx-search" class="qa-search-input" placeholder="Rechercher un client, numéro ou objet..." />
+        <select id="tx-status-filter" class="qa-filter-select" aria-label="Filtrer par statut">
+          <option value="all">Tous les statuts</option>
+          <option value="en_cours">En cours</option>
+          <option value="solde">Soldé / Récupéré</option>
+        </select>
+      </div>
+
+      <div id="tx-list-container" class="qa-tx-list">
+        <div class="qa-empty">Chargement du cahier...</div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Envoyer Géolocalisation -->
+    <div class="qa-panel" id="qa-panel-geolocation">
+      <div class="qa-geo-card">
+        <p class="qa-geo-intro">
+          Saisissez le numéro WhatsApp du client pour lui envoyer directement la position exacte du magasin au <strong>Super U Deux Plateaux</strong>.
+        </p>
+
+        <form id="qa-geo-form" class="qa-form">
+          <div class="qa-form-grid">
+            <div class="qa-field">
+              <label for="geo-phone">Numéro WhatsApp du destinataire *</label>
+              <input type="tel" id="geo-phone" required placeholder="Ex: 07 89 08 30 85 ou +225..." />
+            </div>
+            <div class="qa-field">
+              <label for="geo-name">Nom du destinataire (optionnel)</label>
+              <input type="text" id="geo-name" placeholder="Ex: Mme Koné" />
+            </div>
+            <div class="qa-field qa-span-2">
+              <label for="geo-message">Aperçu du message WhatsApp</label>
+              <textarea id="geo-message" rows="4"></textarea>
+            </div>
+          </div>
+
+          <div class="qa-form-footer">
+            <a href={mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-navy-outline btn-sm">
+              🗺️ Tester le lien Maps
+            </a>
+            <button type="submit" class="btn btn-whatsapp qa-submit-btn">
+              📍 Envoyer sur WhatsApp
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .quick-admin-dock {
+    position: fixed;
+    bottom: 5.75rem;
+    left: 1.5rem;
+    z-index: 9991;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .quick-admin-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.58rem 0.98rem;
+    border-radius: 999px;
+    background: rgba(8, 22, 43, 0.94);
+    border: 1.5px solid rgba(212, 175, 55, 0.75);
+    color: var(--gold-300);
+    font-size: 0.86rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+  }
+
+  .quick-admin-btn:hover {
+    background: var(--gold-gradient);
+    color: var(--navy-950);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 640px) {
+    .quick-admin-dock {
+      bottom: 5.15rem;
+      left: 1rem;
+    }
+
+    .quick-admin-btn {
+      padding: 0.52rem 0.8rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .quick-admin-dock {
+      bottom: 4.75rem;
+      left: 1rem;
+    }
+  }
+
+  .qa-dialog {
+    margin: auto;
+    border: none;
+    background: transparent;
+    padding: 0;
+    width: min(94vw, 760px);
+    max-height: 90vh;
+    color: var(--ivory);
+  }
+
+  .qa-dialog::backdrop {
+    background: rgba(3, 9, 19, 0.78);
+    backdrop-filter: blur(6px);
+  }
+
+  .qa-modal-card {
+    background: linear-gradient(180deg, #0c1e3b 0%, #071326 100%);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    overflow: hidden;
+  }
+
+  .qa-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.4rem;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  }
+
+  .qa-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold-400);
+  }
+
+  .qa-title {
+    font-size: 1.25rem;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .qa-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qa-close-btn:hover {
+    background: rgba(212, 175, 55, 0.25);
+    color: var(--gold-300);
+  }
+
+  .qa-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding: 0.75rem 1.4rem;
+    background: rgba(5, 13, 26, 0.5);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+  }
+
+  .qa-tab {
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ivory-muted);
+    background: rgba(14, 34, 64, 0.5);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    transition: all 0.2s ease;
+  }
+
+  .qa-tab.active {
+    background: var(--gold-gradient);
+    color: var(--navy-950);
+    border-color: #ffe082;
+  }
+
+  .qa-panel {
+    display: none;
+    padding: 1.25rem 1.4rem;
+    overflow-y: auto;
+    gap: 1rem;
+    flex-direction: column;
+  }
+
+  .qa-panel.active {
+    display: flex;
+  }
+
+  .qa-form {
+    background: rgba(6, 16, 32, 0.65);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 14px;
+    padding: 1rem;
+  }
+
+  .qa-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .qa-span-2 {
+    grid-column: span 2;
+  }
+
+  @media (max-width: 600px) {
+    .qa-form-grid {
+      grid-template-columns: 1fr;
+    }
+    .qa-span-2 {
+      grid-column: span 1;
+    }
+  }
+
+  .qa-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .qa-field label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--gold-300);
+  }
+
+  .qa-field input,
+  .qa-field textarea,
+  .qa-search-input,
+  .qa-filter-select {
+    background: rgba(8, 22, 43, 0.9);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    color: #ffffff;
+    font-size: 0.94rem;
+    outline: none;
+  }
+
+  .qa-field input:focus,
+  .qa-field textarea:focus {
+    border-color: var(--gold-400);
+  }
+
+  .qa-form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(212, 175, 55, 0.15);
+  }
+
+  .qa-remaining-pill {
+    font-size: 0.84rem;
+    color: var(--ivory-muted);
+  }
+
+  .qa-remaining-pill strong {
+    color: var(--gold-400);
+    font-size: 0.96rem;
+  }
+
+  .qa-submit-btn {
+    padding: 0.65rem 1.2rem;
+    font-size: 0.85rem;
+  }
+
+  .qa-list-header {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .qa-search-input {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .qa-tx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    max-height: 290px;
+    overflow-y: auto;
+  }
+
+  .qa-empty {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--ivory-muted);
+    font-size: 0.85rem;
+  }
+
+  :global(.qa-tx-item) {
+    background: rgba(12, 28, 54, 0.75);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: 12px;
+    padding: 0.8rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  :global(.qa-tx-top) {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  :global(.qa-tx-client) {
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 0.92rem;
+  }
+
+  :global(.qa-tx-phone) {
+    font-size: 0.78rem;
+    color: var(--gold-300);
+  }
+
+  :global(.qa-tx-status) {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  :global(.qa-tx-status.en_cours) {
+    background: rgba(245, 211, 110, 0.16);
+    color: #f5d36e;
+    border: 1px solid rgba(245, 211, 110, 0.4);
+  }
+
+  :global(.qa-tx-status.solde) {
+    background: rgba(37, 211, 102, 0.16);
+    color: #4ade80;
+    border: 1px solid rgba(37, 211, 102, 0.4);
+  }
+
+  :global(.qa-tx-desc) {
+    font-size: 0.84rem;
+    color: var(--ivory);
+  }
+
+  :global(.qa-tx-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.76rem;
+    color: var(--ivory-muted);
+  }
+
+  :global(.qa-tx-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.2rem;
+  }
+
+  :global(.qa-mini-btn) {
+    padding: 0.3rem 0.65rem;
+    border-radius: 7px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  :global(.qa-mini-btn.done) {
+    border-color: rgba(74, 222, 128, 0.45);
+    color: #4ade80;
+  }
+
+  :global(.qa-mini-btn.wa) {
+    border-color: rgba(37, 211, 102, 0.45);
+    color: #25d366;
+  }
+
+  :global(.qa-mini-btn.del) {
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #f87171;
+  }
+
+  .qa-geo-intro {
+    font-size: 0.88rem;
+    color: var(--ivory-muted);
+    margin-bottom: 0.9rem;
+    line-height: 1.5;
+  }
+</style>
+
+<script>
+  function initQuickAdminTools() {
+    const modal = document.getElementById('quick-admin-modal') as HTMLDialogElement | null;
+    const closeBtn = document.getElementById('qa-close-btn');
+    const openBtns = document.querySelectorAll('[data-open-quick-admin]');
+    const tabs = document.querySelectorAll('.qa-tab');
+    const panels = document.querySelectorAll('.qa-panel');
+
+    if (!modal) return;
+
+    const mapsUrl = modal.getAttribute('data-maps-url') || '';
+    const businessName = modal.getAttribute('data-business-name') || 'Business Center Prestige Services';
+    const businessAddress = modal.getAttribute('data-business-address') || 'Super U Deux Plateaux, Abidjan';
+
+    function switchTab(tabName: string) {
+      tabs.forEach((t) => {
+        const active = t.getAttribute('data-qa-tab') === tabName;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((p) => {
+        p.classList.toggle('active', p.id === `qa-panel-${tabName}`);
+      });
+      if (tabName === 'transactions') {
+        loadTransactions();
+      }
+    }
+
+    openBtns.forEach((btn) => {
+      if ((btn as any)._qaBound) return;
+      (btn as any)._qaBound = true;
+      btn.addEventListener('click', () => {
+        const targetTab = btn.getAttribute('data-open-quick-admin') || 'transactions';
+        switchTab(targetTab);
+        modal.showModal();
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => modal.close());
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.close();
+    });
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        const target = t.getAttribute('data-qa-tab');
+        if (target) switchTab(target);
+      });
+    });
+
+    // --- Tab 1: Transactions ---
+    const txForm = document.getElementById('qa-tx-form') as HTMLFormElement | null;
+    const totalInput = document.getElementById('tx-total') as HTMLInputElement | null;
+    const advanceInput = document.getElementById('tx-advance') as HTMLInputElement | null;
+    const remainingPreview = document.getElementById('tx-remaining-preview');
+    const depositInput = document.getElementById('tx-deposit-date') as HTMLInputElement | null;
+    const pickupInput = document.getElementById('tx-pickup-date') as HTMLInputElement | null;
+    const searchInput = document.getElementById('tx-search') as HTMLInputElement | null;
+    const statusFilter = document.getElementById('tx-status-filter') as HTMLSelectElement | null;
+    const listContainer = document.getElementById('tx-list-container');
+
+    let allTransactions: any[] = [];
+
+    // Default dates: deposit = today, pickup = today + 3 days
+    const today = new Date();
+    const pickup = new Date(today);
+    pickup.setDate(pickup.getDate() + 3);
+    if (depositInput && !depositInput.value) depositInput.value = today.toISOString().slice(0, 10);
+    if (pickupInput && !pickupInput.value) pickupInput.value = pickup.toISOString().slice(0, 10);
+
+    function updateRemaining() {
+      const total = Math.max(0, Number(totalInput?.value) || 0);
+      const adv = Math.max(0, Number(advanceInput?.value) || 0);
+      const rem = Math.max(0, total - adv);
+      if (remainingPreview) remainingPreview.textContent = `${rem.toLocaleString('fr-FR')} FCFA`;
+    }
+
+    totalInput?.addEventListener('input', updateRemaining);
+    advanceInput?.addEventListener('input', updateRemaining);
+
+    function normalizePhoneForWa(raw: string): string {
+      const digits = raw.replace(/\D/g, '');
+      if (digits.length === 10 && digits.startsWith('0')) {
+        return `225${digits}`;
+      }
+      return digits;
+    }
+
+    function escapeHtml(str: string): string {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTransactions() {
+      if (!listContainer) return;
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      const st = statusFilter?.value || 'all';
+
+      const filtered = allTransactions.filter((tx) => {
+        if (st !== 'all' && tx.status !== st) return false;
+        if (!q) return true;
+        return (
+          (tx.clientName || '').toLowerCase().includes(q) ||
+          (tx.clientPhone || '').toLowerCase().includes(q) ||
+          (tx.itemDescription || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = '<div class="qa-empty">Aucune transaction enregistrée pour ce filtre.</div>';
+        return;
+      }
+
+      listContainer.innerHTML = filtered
+        .map((tx) => {
+          const isDone = tx.status === 'solde' || tx.status === 'recupere';
+          const statusLabel = isDone ? 'Soldé / Récupéré' : 'En cours';
+          const statusClass = isDone ? 'solde' : 'en_cours';
+          const waNum = normalizePhoneForWa(tx.clientPhone || '');
+          const waReminder = encodeURIComponent(
+            `Bonjour ${tx.clientName}, concernant votre dossier (${tx.itemDescription}) chez ${businessName} : avance ${Number(tx.advancePaid || 0).toLocaleString('fr-FR')} F, reste à payer ${Number(tx.remainingAmount || 0).toLocaleString('fr-FR')} F.`
+          );
+
+          return `
+            <div class="qa-tx-item" data-id="${escapeHtml(tx._id)}">
+              <div class="qa-tx-top">
+                <div>
+                  <div class="qa-tx-client">${escapeHtml(tx.clientName)}</div>
+                  <div class="qa-tx-phone">📞 ${escapeHtml(tx.clientPhone)}</div>
+                </div>
+                <span class="qa-tx-status ${statusClass}">${statusLabel}</span>
+              </div>
+              <div class="qa-tx-desc">${escapeHtml(tx.itemDescription)}${tx.notes ? ` — <em>${escapeHtml(tx.notes)}</em>` : ''}</div>
+              <div class="qa-tx-meta">
+                <span>Total: <strong>${Number(tx.totalAmount || 0).toLocaleString('fr-FR')} F</strong></span>
+                <span>Avance: <strong>${Number(tx.advancePaid || 0).toLocaleString('fr-FR')} F</strong></span>
+                <span>Reste: <strong>${Number(tx.remainingAmount || 0).toLocaleString('fr-FR')} F</strong></span>
+                ${tx.depositDate ? `<span>Dépôt: ${escapeHtml(tx.depositDate)}</span>` : ''}
+                ${tx.pickupDate ? `<span>Retrait: ${escapeHtml(tx.pickupDate)}</span>` : ''}
+              </div>
+              <div class="qa-tx-actions">
+                ${!isDone ? `<button type="button" class="qa-mini-btn done" data-tx-done="${escapeHtml(tx._id)}">✓ Marquer Soldé / Récupéré</button>` : ''}
+                ${waNum ? `<a href="https://wa.me/${waNum}?text=${waReminder}" target="_blank" rel="noopener noreferrer" class="qa-mini-btn wa">💬 WhatsApp</a>` : ''}
+                <button type="button" class="qa-mini-btn del" data-tx-del="${escapeHtml(tx._id)}">🗑 Supprimer</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      listContainer.querySelectorAll('[data-tx-done]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-tx-done');
+          if (!id) return;
+          const res = await fetch('/api/admin/transactions', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, status: 'solde' })
+          });
+          if (res.ok) {
+            (window as any).showToast?.('Transaction marquée comme soldée', '✅');
+            loadTransactions();
+          }
+        });
+      });
+
+      listContainer.querySelectorAll('[data-tx-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-tx-del');
+          if (!id) return;
+          const res = await fetch(`/api/admin/transactions?id=${encodeURIComponent(id)}`, {
+            method: 'DELETE'
+          });
+          if (res.ok) {
+            (window as any).showToast?.('Transaction supprimée', '🗑️');
+            loadTransactions();
+          }
+        });
+      });
+    }
+
+    async function loadTransactions() {
+      if (!listContainer) return;
+      try {
+        const res = await fetch('/api/admin/transactions');
+        const json = await res.json();
+        if (json.success) {
+          allTransactions = json.transactions || [];
+          renderTransactions();
+        } else {
+          listContainer.innerHTML = `<div class="qa-empty">${escapeHtml(json.error || 'Erreur de chargement')}</div>`;
+        }
+      } catch {
+        listContainer.innerHTML = '<div class="qa-empty">Impossible de charger le cahier.</div>';
+      }
+    }
+
+    searchInput?.addEventListener('input', renderTransactions);
+    statusFilter?.addEventListener('change', renderTransactions);
+
+    txForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        clientName: (document.getElementById('tx-client-name') as HTMLInputElement)?.value.trim(),
+        clientPhone: (document.getElementById('tx-client-phone') as HTMLInputElement)?.value.trim(),
+        itemDescription: (document.getElementById('tx-item') as HTMLInputElement)?.value.trim(),
+        totalAmount: Number(totalInput?.value) || 0,
+        advancePaid: Number(advanceInput?.value) || 0,
+        depositDate: depositInput?.value || '',
+        pickupDate: pickupInput?.value || '',
+        notes: (document.getElementById('tx-notes') as HTMLInputElement)?.value.trim() || ''
+      };
+
+      const res = await fetch('/api/admin/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        (window as any).showToast?.('Transaction ajoutée au cahier', '📓');
+        txForm.reset();
+        if (depositInput) depositInput.value = today.toISOString().slice(0, 10);
+        if (pickupInput) pickupInput.value = pickup.toISOString().slice(0, 10);
+        updateRemaining();
+        loadTransactions();
+      } else {
+        (window as any).showToast?.(json.error || 'Erreur lors de l\'enregistrement', '⚠️');
+      }
+    });
+
+    // --- Tab 2: Send Geolocation on WhatsApp ---
+    const geoForm = document.getElementById('qa-geo-form') as HTMLFormElement | null;
+    const geoPhone = document.getElementById('geo-phone') as HTMLInputElement | null;
+    const geoName = document.getElementById('geo-name') as HTMLInputElement | null;
+    const geoMessage = document.getElementById('geo-message') as HTMLTextAreaElement | null;
+
+    function buildDefaultGeoMessage() {
+      const name = geoName?.value.trim();
+      const greeting = name ? `Bonjour ${name},` : 'Bonjour,';
+      return `${greeting}\nVoici la géolocalisation de ${businessName} :\n📍 ${businessAddress}\n🗺️ Itinéraire Google Maps : ${mapsUrl}`;
+    }
+
+    if (geoMessage && !geoMessage.value) {
+      geoMessage.value = buildDefaultGeoMessage();
+    }
+
+    geoName?.addEventListener('input', () => {
+      if (geoMessage) geoMessage.value = buildDefaultGeoMessage();
+    });
+
+    geoForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawPhone = geoPhone?.value.trim() || '';
+      const waDigits = normalizePhoneForWa(rawPhone);
+      if (!waDigits || waDigits.length < 8) {
+        (window as any).showToast?.('Veuillez saisir un numéro WhatsApp valide.', '⚠️');
+        return;
+      }
+      const msgText = geoMessage?.value.trim() || buildDefaultGeoMessage();
+      const url = `https://wa.me/${waDigits}?text=${encodeURIComponent(msgText)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      (window as any).showToast?.('Ouverture de WhatsApp avec la géolocalisation', '📍');
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initQuickAdminTools);
+  } else {
+    initQuickAdminTools();
+  }
+  document.addEventListener('astro:page-load', initQuickAdminTools);
+</script>

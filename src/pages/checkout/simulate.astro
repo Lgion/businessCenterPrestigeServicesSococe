@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { defaultSiteData } from '../../data/siteData';
+import PaymentLogo from '../../components/PaymentLogo.astro';
 
 const orderId = Astro.url.searchParams.get('order_id') || 'BCPS-TEST-001';
 const title = Astro.url.searchParams.get('title') || 'Commande Prestige Services';
@@ -40,7 +41,7 @@ const amount = Astro.url.searchParams.get('amount') || '10000';
           <label class="method-option active">
             <input type="radio" name="payMethod" value="Wave" checked />
             <div class="method-box">
-              <span class="method-icon wave-icon">🌊</span>
+              <PaymentLogo provider="wave" size={24} className="method-icon-logo" />
               <span class="method-name">Wave Côte d'Ivoire</span>
             </div>
           </label>
@@ -48,7 +49,7 @@ const amount = Astro.url.searchParams.get('amount') || '10000';
           <label class="method-option">
             <input type="radio" name="payMethod" value="Orange Money" />
             <div class="method-box">
-              <span class="method-icon orange-icon">🍊</span>
+              <PaymentLogo provider="orange" size={24} className="method-icon-logo" />
               <span class="method-name">Orange Money</span>
             </div>
           </label>
@@ -56,7 +57,7 @@ const amount = Astro.url.searchParams.get('amount') || '10000';
           <label class="method-option">
             <input type="radio" name="payMethod" value="MTN MoMo" />
             <div class="method-box">
-              <span class="method-icon mtn-icon">💛</span>
+              <PaymentLogo provider="mtn" size={24} className="method-icon-logo" />
               <span class="method-name">MTN Mobile Money</span>
             </div>
           </label>

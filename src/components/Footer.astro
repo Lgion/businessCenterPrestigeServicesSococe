@@ -1,5 +1,6 @@
 ---
 import { defaultSiteData } from '../data/siteData';
+import PaymentLogo from './PaymentLogo.astro';
 const { business, services } = defaultSiteData;
 ---
 
@@ -93,8 +94,31 @@ const { business, services } = defaultSiteData;
       </div>
 
       <p class="footer-desc">
-        Votre centre multiservices de référence au sein du <strong>Super U Deux Plateaux</strong>. Studio Photo Professionnel, Réparation Express, Gaming, Maroquinerie & Agence Mobile Money (Wave, Orange, MTN).
+        Votre centre multiservices de référence au sein du <strong>Super U Deux Plateaux</strong>. Studio Photo Professionnel, Réparation Express, Gaming, Maroquinerie &amp; Agence Mobile Money :
       </p>
+
+      <div class="footer-mm-badges" role="group" aria-label="Modes de paiement Mobile Money acceptés">
+        <button type="button" class="footer-mm-pill open-wave-modal-trigger" data-payment-method="wave" title="Payer par Wave">
+          <PaymentLogo provider="wave" size={19} />
+          <span>Wave</span>
+        </button>
+        <button type="button" class="footer-mm-pill open-wave-modal-trigger" data-payment-method="orange" title="Payer par Orange Money">
+          <PaymentLogo provider="orange" size={19} />
+          <span>Orange</span>
+        </button>
+        <button type="button" class="footer-mm-pill open-wave-modal-trigger" data-payment-method="mtn" title="Payer par MTN MoMo">
+          <PaymentLogo provider="mtn" size={19} />
+          <span>MTN</span>
+        </button>
+        <button type="button" class="footer-mm-pill open-wave-modal-trigger" data-payment-method="djamo" title="Payer par Djamo">
+          <PaymentLogo provider="djamo" size={19} />
+          <span>Djamo</span>
+        </button>
+        <button type="button" class="footer-mm-pill open-wave-modal-trigger" data-payment-method="push" title="Payer par Push">
+          <PaymentLogo provider="push" size={19} />
+          <span>Push</span>
+        </button>
+      </div>
 
       <div class="footer-status-box">
         <div class="live-status-pill status-open">
@@ -152,10 +176,8 @@ const { business, services } = defaultSiteData;
       </p>
 
       <div class="footer-wave-cta">
-        <button type="button" class="btn btn-wave btn-sm open-wave-modal-trigger w-100">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
-          </svg>
+        <button type="button" class="btn btn-wave btn-sm open-wave-modal-trigger w-100" data-payment-method="wave">
+          <PaymentLogo provider="wave" size={18} className="footer-wave-logo" />
           Règlement Wave
         </button>
       </div>
@@ -222,9 +244,9 @@ const { business, services } = defaultSiteData;
   }
 
   .access-desc {
-    font-size: 0.92rem;
-    color: var(--ivory-muted);
-    line-height: 1.55;
+    font-size: 1.05rem;
+    color: #eae6de;
+    line-height: 1.6;
     margin-bottom: 1.5rem;
   }
 
@@ -260,13 +282,13 @@ const { business, services } = defaultSiteData;
   }
 
   .perk-item strong {
-    font-size: 0.88rem;
+    font-size: 1rem;
     color: #ffffff;
   }
 
   .perk-item span {
-    font-size: 0.76rem;
-    color: var(--ivory-muted);
+    font-size: 0.94rem;
+    color: #e2e8f0;
   }
 
   .access-actions {
@@ -334,18 +356,54 @@ const { business, services } = defaultSiteData;
   }
 
   .footer-sub {
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     color: var(--gold-400);
   }
 
   .footer-desc {
-    font-size: 0.86rem;
-    line-height: 1.6;
-    margin-bottom: 1.4rem;
+    font-size: 0.98rem;
+    color: #e2e8f0;
+    line-height: 1.65;
+    margin-bottom: 0.85rem;
   }
 
   .footer-desc strong {
     color: #ffffff;
+  }
+
+  .footer-mm-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .footer-mm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.65rem 0.28rem 0.34rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    color: #f8fafc;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: all 0.2s ease;
+  }
+  .footer-mm-pill span{color:white;}
+
+  .footer-mm-pill:hover,
+  .footer-mm-pill:focus-visible {
+    background: rgba(212, 175, 55, 0.16);
+    border-color: var(--gold-400);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  :global(.footer-wave-logo) {
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
   }
 
   /* Links */
@@ -376,8 +434,8 @@ const { business, services } = defaultSiteData;
   }
 
   .footer-link {
-    font-size: 0.86rem;
-    color: var(--ivory-muted);
+    font-size: 0.96rem;
+    color: #e2e8f0;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
@@ -408,8 +466,8 @@ const { business, services } = defaultSiteData;
 
   /* Contact */
   .footer-contact-item {
-    font-size: 0.85rem;
-    line-height: 1.5;
+    font-size: 0.96rem;
+    line-height: 1.55;
     margin-bottom: 0.9rem;
   }
 
@@ -439,7 +497,7 @@ const { business, services } = defaultSiteData;
     background: #02060d;
     padding: 1.2rem 0;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
-    font-size: 0.78rem;
+    font-size: 0.88rem;
   }
 
   .bottom-content {
@@ -465,7 +523,7 @@ const { business, services } = defaultSiteData;
     border: none;
     color: var(--gold-400);
     cursor: pointer;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     font-weight: 600;
     transition: color 0.2s;
   }

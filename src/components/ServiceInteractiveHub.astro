@@ -2,7 +2,7 @@
 import { defaultSiteData } from '../data/siteData';
 import { getAssetPath } from '../utils/assets';
 
-const { business, yangoDelivery, services } = defaultSiteData;
+const { business, yangoDelivery, services, boutiqueProducts } = defaultSiteData;
 ---
 
 <!-- ================= MODAL: ESPACE DÉMARCHES & SERVICES EXPRESS ================= -->
@@ -39,24 +39,22 @@ const { business, yangoDelivery, services } = defaultSiteData;
       </button>
     </div>
 
-    <!-- Scrollable Modal Content -->
+    <!-- Compact Top Tabs Strip -->
     <div class="hub-modal-scroll-area" id="hub-container">
-      
-      <!-- Menu Non-Défilant : Grille Responsive des 5 Pôles -->
       <div class="hub-tabs-container" role="tablist" aria-label="Sélectionnez un pôle de service">
         <div class="hub-tabs-grid" id="hub-tabs-grid">
           <button type="button" class="hub-tab-btn active" data-hub-target="studio" role="tab" aria-selected="true">
             <span class="tab-btn-icon">📸</span>
             <div class="tab-btn-texts">
-              <span class="tab-btn-title">Studio Photo Pro</span>
-              <span class="tab-btn-badge">Tirages & Identité</span>
+              <span class="tab-btn-title">Studio</span>
+              <span class="tab-btn-badge">Tirages &amp; Identité</span>
             </div>
           </button>
 
           <button type="button" class="hub-tab-btn" data-hub-target="reparation" role="tab" aria-selected="false">
             <span class="tab-btn-icon">⚡</span>
             <div class="tab-btn-texts">
-              <span class="tab-btn-title">Réparation Express</span>
+              <span class="tab-btn-title">Réparation</span>
               <span class="tab-btn-badge">Option Yango 30min</span>
             </div>
           </button>
@@ -65,23 +63,23 @@ const { business, yangoDelivery, services } = defaultSiteData;
             <span class="tab-btn-icon">🛍️</span>
             <div class="tab-btn-texts">
               <span class="tab-btn-title">Boutique</span>
-              <span class="tab-btn-badge">High-Tech & Maroquinerie</span>
+              <span class="tab-btn-badge">High-Tech &amp; Luxe</span>
             </div>
           </button>
 
           <button type="button" class="hub-tab-btn" data-hub-target="bureautique" role="tab" aria-selected="false">
             <span class="tab-btn-icon">🖨️</span>
             <div class="tab-btn-texts">
-              <span class="tab-btn-title">Bureautique & PAO</span>
-              <span class="tab-btn-badge">Impression & Flyers</span>
+              <span class="tab-btn-title">Bureautique</span>
+              <span class="tab-btn-badge">Impression &amp; Flyers</span>
             </div>
           </button>
 
           <button type="button" class="hub-tab-btn" data-hub-target="mobile-money" role="tab" aria-selected="false">
             <span class="tab-btn-icon">📱</span>
             <div class="tab-btn-texts">
-              <span class="tab-btn-title">Mobile Money</span>
-              <span class="tab-btn-badge">Wave • Orange • MTN</span>
+              <span class="tab-btn-title">Mobile</span>
+              <span class="tab-btn-badge">Money &amp; Devises</span>
             </div>
           </button>
         </div>
@@ -93,20 +91,28 @@ const { business, yangoDelivery, services } = defaultSiteData;
       
       <!-- ================= 1. PANNEAU STUDIO PHOTO ================= -->
       <div class="hub-panel active" id="panel-studio" data-panel-name="studio">
-        <div class="panel-grid">
-          <div class="panel-info">
-            <div class="panel-badge-row">
-              <span class="gold-badge">📸 Pôle 01 • Studio Photo</span>
-              <span class="live-pill">Prêt en 5 min au Super U</span>
+        <div class="panel-shell">
+          <div class="panel-compact-header">
+            <div class="panel-compact-title-group">
+              <div class="panel-badge-row">
+                <span class="gold-badge">📸 Pôle 01 • Studio</span>
+                <span class="live-pill">Prêt en 5 min</span>
+              </div>
+              <h3 class="panel-title font-serif">Transférez vos photos &amp; Commandez</h3>
             </div>
-            <h3 class="panel-title font-serif">Transférez vos photos & Commandez vos tirages</h3>
+            <button type="button" class="panel-info-toggle-btn" aria-expanded="false" aria-controls="info-drawer-studio">
+              <span>ℹ️ Détails &amp; infos</span>
+            </button>
+          </div>
+
+          <div id="info-drawer-studio" class="panel-info-drawer" hidden>
             <p class="panel-desc">
               Besoin d'un tirage haute définition, d'une photo d'identité certifiée ou d'une restauration d'image ancienne ? Téléversez votre photo ou indiquez son lien, nous la traitons directement au laboratoire.
             </p>
             <ul class="panel-perks">
               <li>✨ Tirage argentique HD résistant au temps</li>
-              <li>⚡ Normes biométriques pour passeports & visas</li>
-              <li>🎨 Restauration d'art & retouche lumière professionnelle</li>
+              <li>⚡ Normes biométriques pour passeports &amp; visas</li>
+              <li>🎨 Restauration d'art &amp; retouche lumière professionnelle</li>
             </ul>
           </div>
 
@@ -116,7 +122,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
               <div class="hub-form-block">
                 <div class="hub-block-header">
                   <span class="hub-step-badge">1</span>
-                  <span class="hub-step-label">Prestation & Fichier Photo</span>
+                  <span class="hub-step-label">Prestation &amp; Fichier Photo</span>
                 </div>
                 <div class="form-group">
                   <label for="studio-service-type">Prestation souhaitée</label>
@@ -136,15 +142,15 @@ const { business, yangoDelivery, services } = defaultSiteData;
                     <div class="dropzone-content">
                       <span class="dropzone-icon">📁</span>
                       <span class="dropzone-text" id="studio-file-name">Cliquez ou glissez une image ici</span>
-                      <span class="dropzone-hint">JPG, PNG, WEBP (Max 15 Mo) • Traité via Cloudinary</span>
+                      <span class="dropzone-hint">JPG, PNG, WEBP (Max 15 Mo)</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Or External URL -->
                 <div class="form-group">
-                  <label for="studio-url-input">Ou URL d'image externe (Cloudinary / Web)</label>
-                  <input type="url" id="studio-url-input" class="hub-input" placeholder="https://res.cloudinary.com/... ou lien web" />
+                  <label for="studio-url-input">Ou lien / URL d'image externe</label>
+                  <input type="url" id="studio-url-input" class="hub-input" placeholder="https://..." />
                 </div>
               </div>
 
@@ -152,17 +158,17 @@ const { business, yangoDelivery, services } = defaultSiteData;
               <div class="hub-form-block yango-block">
                 <div class="hub-block-header">
                   <span class="hub-step-badge">2</span>
-                  <span class="hub-step-label">Option Livraison Coursier Yango (Optionnel)</span>
+                  <span class="hub-step-label">Livraison Coursier Yango (Optionnel)</span>
                 </div>
                 <div class="form-group yango-delivery-mini-box">
                   <label class="custom-checkbox-row">
                     <input type="checkbox" id="studio-yango-toggle" />
                     <span class="checkbox-label-text">
-                      <strong>🛵 Me faire livrer mes tirages / cadres à domicile par coursier Yango</strong>
+                      <strong>🛵 Me faire livrer par coursier Yango</strong>
                     </span>
                   </label>
                   <div id="studio-yango-subfield" class="yango-details hidden" style="margin-top: 0.5rem;">
-                    <input type="text" id="studio-yango-address" class="hub-input" placeholder="Votre adresse exacte de livraison à Abidjan" />
+                    <input type="text" id="studio-yango-address" class="hub-input" placeholder="Adresse exacte de livraison à Abidjan" />
                   </div>
                 </div>
               </div>
@@ -187,7 +193,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
               <div class="form-actions-row">
                 <button type="submit" id="btn-studio-submit" class="btn btn-gold w-100">
-                  <span>Transférer & Valider au Studio</span>
+                  <span>Transférer &amp; Valider au Studio</span>
                 </button>
               </div>
 
@@ -199,18 +205,26 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
       <!-- ================= 2. PANNEAU RÉPARATION TECH & YANGO ================= -->
       <div class="hub-panel" id="panel-reparation" data-panel-name="reparation">
-        <div class="panel-grid">
-          <div class="panel-info">
-            <div class="panel-badge-row">
-              <span class="gold-badge">⚡ Pôle 02 • Réparation Express</span>
-              <span class="live-pill yango-pill">🛵 Option Coursier Yango Actif</span>
+        <div class="panel-shell">
+          <div class="panel-compact-header">
+            <div class="panel-compact-title-group">
+              <div class="panel-badge-row">
+                <span class="gold-badge">⚡ Pôle 02 • Réparation</span>
+                <span class="live-pill yango-pill">🛵 Coursier Yango Actif</span>
+              </div>
+              <h3 class="panel-title font-serif">Diagnostic &amp; Réparation Express</h3>
             </div>
-            <h3 class="panel-title font-serif">Diagnostic & Prise en Charge Équipements Tech</h3>
+            <button type="button" class="panel-info-toggle-btn" aria-expanded="false" aria-controls="info-drawer-reparation">
+              <span>ℹ️ Tarifs Yango &amp; infos</span>
+            </button>
+          </div>
+
+          <div id="info-drawer-reparation" class="panel-info-drawer" hidden>
             <p class="panel-desc">
-              Écran fissuré, batterie épuisée, surchauffe ou appareil bloqué ? Évitez le déplacement : un coursier Yango peut venir récupérer votre équipement tech chez vous et vous le relivrer après intervention au Super U Deux Plateaux.
+              Écran fissuré, batterie épuisée, surchauffe ou appareil bloqué ? Évitez le déplacement : un coursier Yango peut récupérer votre équipement et vous le relivrer après intervention au Super U Deux Plateaux.
             </p>
             <div class="yango-pricing-summary">
-              <span class="yango-summary-title">Estimation Distance & Paliers Yango :</span>
+              <span class="yango-summary-title">Paliers distance coursier Yango :</span>
               <div class="yango-badges-row">
                 {yangoDelivery.tiers.map(t => (
                   <span class="yango-tier-chip">
@@ -227,16 +241,15 @@ const { business, yangoDelivery, services } = defaultSiteData;
               <div class="hub-form-block">
                 <div class="hub-block-header">
                   <span class="hub-step-badge">1</span>
-                  <span class="hub-step-label">Équipement Tech à réparer</span>
+                  <span class="hub-step-label">Équipement &amp; Panne</span>
                 </div>
-                <!-- Type d'équipement tech -->
                 <div class="form-group">
-                  <label for="repair-device-type">Type d'équipement Tech à réparer</label>
+                  <label for="repair-device-type">Type d'équipement</label>
                   <select id="repair-device-type" class="hub-select">
                     <option value="smartphone">📱 Smartphone (iPhone, Samsung, Xiaomi, Tecno...)</option>
                     <option value="laptop">💻 Ordinateur Portable / Mac / PC</option>
                     <option value="tablet">📲 Tablette tactile (iPad, Galaxy Tab...)</option>
-                    <option value="gaming">🎮 Console de Jeux (PS4, PS5, Nintendo Switch...)</option>
+                    <option value="gaming">🎮 Console de Jeux (PS4, PS5, Switch...)</option>
                     <option value="watch">⌚ Montre Connectée / Smartwatch</option>
                     <option value="autre">🔌 Autre équipement électronique</option>
                   </select>
@@ -258,39 +271,37 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
                   <div class="form-group">
                     <label for="repair-model">Modèle précis</label>
-                    <input type="text" id="repair-model" class="hub-input" placeholder="Ex: iPhone 14 Pro, HP Envy 15, PS5..." required />
+                    <input type="text" id="repair-model" class="hub-input" placeholder="Ex: iPhone 14 Pro, PS5..." required />
                   </div>
                 </div>
 
                 <div class="form-group">
-                  <label for="repair-issue">Panne ou intervention souhaitée</label>
+                  <label for="repair-issue">Intervention souhaitée</label>
                   <select id="repair-issue" class="hub-select">
-                    <option value="ecran_casse" data-est="15000">Écran / Dalle fissurée / Tactile HS (Dès 15 000 F)</option>
+                    <option value="ecran_casse" data-est="15000">Écran fissuré / Tactile HS (Dès 15 000 F)</option>
                     <option value="batterie_faible" data-est="10000">Batterie usée / Décharge rapide (Dès 10 000 F)</option>
-                    <option value="connecteur_charge" data-est="8000">Connecteur de charge / Ne s'allume plus (Dès 8 000 F)</option>
+                    <option value="connecteur_charge" data-est="8000">Connecteur de charge (Dès 8 000 F)</option>
                     <option value="camera_micro" data-est="10000">Caméra / Micro / Haut-parleurs (Dès 10 000 F)</option>
-                    <option value="reinstallation_nettoyage" data-est="12000">Dépoussiérage / Pâte thermique / Système (12 000 F)</option>
-                    <option value="deblocage_systeme" data-est="7000">Mot de passe oublié / Réinitialisation (7 000 F)</option>
+                    <option value="reinstallation_nettoyage" data-est="12000">Dépoussiérage / Système (12 000 F)</option>
+                    <option value="deblocage_systeme" data-est="7000">Déblocage / Réinitialisation (7 000 F)</option>
                     <option value="autre" data-est="5000">Diagnostic complet en laboratoire</option>
                   </select>
                 </div>
               </div>
 
-              <!-- Bloc 2 : Double Option Yango : Collecte & Livraison Retour -->
+              <!-- Bloc 2 : Double Option Yango -->
               <div class="hub-form-block yango-block">
                 <div class="hub-block-header">
                   <span class="hub-step-badge">2</span>
-                  <span class="hub-step-label">Option Coursier Express Yango (Optionnel)</span>
+                  <span class="hub-step-label">Coursier Express Yango (Optionnel)</span>
                 </div>
                 <div class="yango-checkbox-box">
-                  <span class="yango-options-header">🛵 Options Coursier Express Yango :</span>
-                  
                   <div class="yango-dual-toggles">
                     <label class="custom-checkbox-row yango-check-item">
                       <input type="checkbox" id="repair-pickup-toggle" />
                       <span class="checkbox-label-text">
                         <strong>1. Collecte chez moi</strong>
-                        <small class="d-block text-muted">Un coursier vient récupérer l'appareil à mon adresse</small>
+                        <small class="d-block text-muted">Récupération à votre adresse</small>
                       </span>
                     </label>
 
@@ -298,7 +309,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
                       <input type="checkbox" id="repair-return-toggle" />
                       <span class="checkbox-label-text">
                         <strong>2. Livraison retour</strong>
-                        <small class="d-block text-muted">Un coursier me ramène l'appareil réparé</small>
+                        <small class="d-block text-muted">Retour après réparation</small>
                       </span>
                     </label>
                   </div>
@@ -306,29 +317,28 @@ const { business, yangoDelivery, services } = defaultSiteData;
                   <!-- Subform avec Carte Interactive Leaflet -->
                   <div id="repair-yango-map-subform" class="yango-details hidden">
                     <div class="map-helper-bar">
-                      <span>📍 <strong>Positionnez votre adresse sur la carte</strong> ou cliquez pour placer le repère :</span>
+                      <span>📍 <strong>Positionnez votre adresse :</strong></span>
                       <button type="button" id="btn-locate-me" class="btn btn-navy-outline btn-xs">
                         🎯 Me géolocaliser
                       </button>
                     </div>
 
-                    <!-- Container Leaflet Map -->
                     <div id="yango-leaflet-map" class="yango-map-view"></div>
 
                     <div class="map-calculation-badge" id="map-calculation-badge">
                       <div class="calc-row">
-                        <span>Distance calculée depuis Super U :</span>
+                        <span>Distance Super U :</span>
                         <strong id="calc-distance-km">2.4 km</strong>
                       </div>
                       <div class="calc-row">
-                        <span>Palier appliqué :</span>
-                        <strong id="calc-zone-name" class="gold-text">Cocody Deux Plateaux (1 500 F / trajet)</strong>
+                        <span>Palier :</span>
+                        <strong id="calc-zone-name" class="gold-text">Cocody Deux Plateaux (1 500 F)</strong>
                       </div>
                     </div>
 
                     <div class="form-group" style="margin-top: 0.75rem;">
-                      <label for="repair-pickup-address">Adresse précise / Précisions d'accès (bâtiment, porte...)</label>
-                      <input type="text" id="repair-pickup-address" class="hub-input" placeholder="Ex: Deux Plateaux Aghien, Villa 42 en face de..." />
+                      <label for="repair-pickup-address">Adresse précise</label>
+                      <input type="text" id="repair-pickup-address" class="hub-input" placeholder="Ex: Deux Plateaux Aghien, Villa 42..." />
                     </div>
                   </div>
                 </div>
@@ -365,10 +375,10 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
               <div class="form-actions-row dual-actions">
                 <button type="submit" id="btn-repair-pay" class="btn btn-gold">
-                  <span>💳 Payer en Ligne (PayDunya)</span>
+                  <span>💳 Payer en Ligne</span>
                 </button>
                 <button type="button" id="btn-repair-whatsapp" class="btn btn-whatsapp">
-                  <span>Demander sur WhatsApp</span>
+                  <span>Valider sur WhatsApp</span>
                 </button>
               </div>
 
@@ -378,77 +388,140 @@ const { business, yangoDelivery, services } = defaultSiteData;
         </div>
       </div>
 
-      <!-- ================= 3. PANNEAU BOUTIQUE : HIGH-TECH & MAROQUINERIE ================= -->
+      <!-- ================= 3. PANNEAU BOUTIQUE : CATALOGUE DIRECT ================= -->
       <div class="hub-panel" id="panel-boutique" data-panel-name="boutique">
-        <div class="panel-grid">
-          <div class="panel-info">
-            <div class="panel-badge-row">
-              <span class="gold-badge">🛍️ Pôle 03 • Boutique Officielle</span>
-              <span class="live-pill">En Rayon au Super U</span>
+        <div class="panel-shell panel-shell-wide">
+          <div class="panel-compact-header boutique-hub-header">
+            <div class="panel-compact-title-group">
+              <div class="panel-badge-row">
+                <span class="gold-badge">🛍️ Pôle 03 • Boutique</span>
+                <span class="live-pill">En stock au Super U</span>
+              </div>
+              <h3 class="panel-title font-serif">Boutique High-Tech &amp; Maroquinerie</h3>
             </div>
-            <h3 class="panel-title font-serif">High-Tech, Gaming & Maroquinerie Fine sous le même toit</h3>
-            <p class="panel-desc">
-              Tous nos articles sont certifiés, neufs et disponibles immédiatement au centre commercial Super U Deux Plateaux.
-            </p>
-            <div class="two-pillars-box">
-              <div class="pillar-col">
-                <strong class="pillar-title">1. Rayon High-Tech & Gaming</strong>
-                <p>Manettes PS4/PS5, câbles blindés tressés, chargeurs ultra-rapides, écouteurs sans fil, power banks LED.</p>
-              </div>
-              <div class="pillar-col">
-                <strong class="pillar-title">2. Rayon Maroquinerie, Montres & Accessoires</strong>
-                <p>Sacs à main de luxe, sacoches cuir homme, montres chronographes, changement de pile immédiat (3 min).</p>
-              </div>
+
+            <div class="boutique-hub-header-actions">
+              <button type="button" id="hub-open-cart-btn" class="hub-btq-cart-pill" title="Voir mon panier">
+                <span>🛒 Panier</span>
+                <span class="hub-cart-badge" id="hub-btq-cart-count">0</span>
+              </button>
+              <button type="button" id="hub-toggle-callback-btn" class="panel-info-toggle-btn" aria-expanded="false" aria-controls="hub-callback-drawer">
+                <span>📞 Rappel Express</span>
+              </button>
             </div>
           </div>
 
-          <div class="panel-form-box">
-            <div class="boutique-cta-card">
-              <h4 class="b-cta-title">🛍️ Explorez le Catalogue & Commandez en 1 Clic</h4>
-              <p class="b-cta-text" style="font-size: 0.88rem; color: var(--ivory-muted); margin-bottom: 1rem;">
-                Parcourez nos articles High-Tech et Maroquinerie, ajoutez au panier et réglez en toute sécurité via PayDunya ou Wave.
-              </p>
-
-              <button type="button" class="btn btn-gold btn-lg w-100 open-boutique-modal-trigger">
-                <span>Ouvrir la Boutique (High-Tech & Maroquinerie)</span>
-                <span class="btn-arrow">➔</span>
-              </button>
-            </div>
-
+          <!-- Collapsible Callback Request Box -->
+          <div id="hub-callback-drawer" class="hub-callback-drawer" hidden>
             <div class="callback-request-box">
-              <h5 class="cb-title">📞 Vous cherchez un accessoire précis ? Rappel Express</h5>
+              <h5 class="cb-title">📞 Vous cherchez un article précis ? Être rappelé en 15 min</h5>
               <form id="gaming-callback-form" class="cb-form">
                 <div class="form-row-2">
-                  <input type="text" id="cb-item-name" class="hub-input" placeholder="Article cherché (ex: Manette PS5 Pro, Sac cuir...)" required />
+                  <input type="text" id="cb-item-name" class="hub-input" placeholder="Article cherché (ex: Manette PS5, Sac cuir...)" required />
                   <input type="tel" id="cb-phone" class="hub-input" placeholder="Votre numéro de rappel" required />
                 </div>
-                <button type="submit" class="btn btn-navy-outline w-100 btn-sm">
-                  Être rappelé dans les 15 minutes par un conseiller
+                <button type="submit" class="btn btn-gold w-100 btn-sm" style="margin-top: 0.75rem;">
+                  Demander un rappel immédiat
                 </button>
                 <div id="cb-result-msg" class="result-msg hidden"></div>
               </form>
             </div>
+          </div>
+
+          <!-- Direct Search & Category Filter Toolbar -->
+          <div class="hub-btq-toolbar">
+            <input
+              type="search"
+              id="hub-btq-search"
+              class="hub-input hub-btq-search"
+              placeholder="Rechercher un produit..."
+              aria-label="Rechercher un produit en boutique"
+            />
+            <div class="hub-btq-filters" role="tablist" aria-label="Filtrer les rayons">
+              <button type="button" class="hub-btq-filter-btn active" data-hub-cat="all">Tous</button>
+              <button type="button" class="hub-btq-filter-btn" data-hub-cat="hightech">High-Tech</button>
+              <button type="button" class="hub-btq-filter-btn" data-hub-cat="maroquinerie">Maroquinerie</button>
+              <button type="button" class="hub-btq-filter-btn" data-hub-cat="montres">Montres</button>
+              <button type="button" class="hub-btq-filter-btn" data-hub-cat="cadeaux">Cadeaux</button>
+            </div>
+          </div>
+
+          <!-- Direct Boutique Products Grid -->
+          <div class="hub-boutique-grid" id="hub-boutique-grid">
+            {boutiqueProducts.map((prod) => (
+              <article
+                class="hub-btq-card"
+                data-hub-cat={prod.category}
+                data-hub-pillar={prod.mainSection || 'hightech'}
+                data-hub-search={`${prod.name} ${prod.description} ${prod.badge}`.toLowerCase()}
+              >
+                <div class="hub-btq-media">
+                  <img
+                    src={getAssetPath(prod.image)}
+                    alt={prod.name}
+                    loading="lazy"
+                    width="300"
+                    height="180"
+                  />
+                  <span class="hub-btq-badge">{prod.badge}</span>
+                </div>
+                <div class="hub-btq-body">
+                  <h4 class="hub-btq-title">{prod.name}</h4>
+                  <span class="hub-btq-price font-serif">{prod.price.toLocaleString('fr-FR')} FCFA</span>
+                  <div class="hub-btq-actions">
+                    <button
+                      type="button"
+                      class="btn btn-gold btn-sm btq-add-cart-btn"
+                      data-prod-id={prod.id}
+                      data-prod-name={prod.name}
+                      data-prod-price={prod.price}
+                      data-prod-img={getAssetPath(prod.image)}
+                    >
+                      <span>🛒 Ajouter</span>
+                    </button>
+                    <a
+                      href={`https://wa.me/225${business.whatsapp}?text=${encodeURIComponent(`Bonjour, je souhaite commander l'article : ${prod.name} à ${prod.price} FCFA.`)}`}
+                      class="btn btn-whatsapp btn-sm hub-btq-wa"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Commander sur WhatsApp"
+                      aria-label={`Commander ${prod.name} sur WhatsApp`}
+                    >
+                      💬
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </div>
 
       <!-- ================= 4. PANNEAU BUREAUTIQUE & PAO ================= -->
       <div class="hub-panel" id="panel-bureautique" data-panel-name="bureautique">
-        <div class="panel-grid">
-          <div class="panel-info">
-            <div class="panel-badge-row">
-              <span class="gold-badge">🖨️ Pôle 04 • Bureautique & PAO</span>
-              <span class="live-pill">Atelier d'Impression Pro</span>
+        <div class="panel-shell">
+          <div class="panel-compact-header">
+            <div class="panel-compact-title-group">
+              <div class="panel-badge-row">
+                <span class="gold-badge">🖨️ Pôle 04 • Bureautique</span>
+                <span class="live-pill">Atelier Impression Pro</span>
+              </div>
+              <h3 class="panel-title font-serif">Impressions HD, Reliures &amp; PAO</h3>
             </div>
-            <h3 class="panel-title font-serif">Impressions Laser HD, Reliures & Conception PAO</h3>
+            <button type="button" class="panel-info-toggle-btn" aria-expanded="false" aria-controls="info-drawer-bureautique">
+              <span>ℹ️ Détails &amp; infos</span>
+            </button>
+          </div>
+
+          <div id="info-drawer-bureautique" class="panel-info-drawer" hidden>
             <p class="panel-desc">
-              Confiez-nous vos documents ou vos projets de conception graphique : mémoires d'études, rapports de stage, flyers publicitaires, affiches et cartes de visite professionnelles.
+              Confiez-nous vos documents ou projets de conception graphique : mémoires d'études, rapports de stage, flyers publicitaires, affiches et cartes de visite professionnelles.
             </p>
             <ul class="panel-perks">
-              <li>📄 Impressions laser haute fidélité noir & blanc ou couleur</li>
-              <li>🎨 PAO : Conception graphique et impression de flyers & cartes 300g</li>
-              <li>📚 Reliures spirales plastiques/métalliques & plastification</li>
-              <li>🏛️ Assistance démarches administratives & inscriptions aux concours</li>
+              <li>📄 Impressions laser haute fidélité noir &amp; blanc ou couleur</li>
+              <li>🎨 PAO : Flyers, affiches &amp; cartes de visite 300g</li>
+              <li>📚 Reliures spirales &amp; plastification de documents</li>
+              <li>🏛️ Assistance démarches &amp; inscriptions aux concours</li>
             </ul>
           </div>
 
@@ -458,53 +531,53 @@ const { business, yangoDelivery, services } = defaultSiteData;
               <div class="hub-form-block">
                 <div class="hub-block-header">
                   <span class="hub-step-badge">1</span>
-                  <span class="hub-step-label">Prestation Bureautique & Fichier PAO</span>
+                  <span class="hub-step-label">Prestation &amp; Fichier</span>
                 </div>
                 <div class="form-group">
-                  <label for="print-type">Type de prestation bureautique & PAO</label>
+                  <label for="print-type">Type de prestation</label>
                   <select id="print-type" class="hub-select">
-                    <option value="impression_cours" data-price="2500">Impression & Reliure Dossier/Mémoire (Dès 2 500 F)</option>
-                    <option value="flyers_100" data-price="18000">Pack 100 Flyers Professionnels A5 (18 000 F)</option>
+                    <option value="impression_cours" data-price="2500">Impression &amp; Reliure Dossier/Mémoire (Dès 2 500 F)</option>
+                    <option value="flyers_100" data-price="18000">Pack 100 Flyers A5 (18 000 F)</option>
                     <option value="cartes_visite" data-price="15000">Pack 100 Cartes de Visite 300g (15 000 F)</option>
-                    <option value="scan_hd" data-price="1000">Numérisation HD & Scan vers Email/Clé USB (1 000 F)</option>
-                    <option value="plastification" data-price="2000">Plastification de documents officiels (2 000 F)</option>
+                    <option value="scan_hd" data-price="1000">Numérisation HD &amp; Scan (1 000 F)</option>
+                    <option value="plastification" data-price="2000">Plastification officielle (2 000 F)</option>
                   </select>
                 </div>
 
-                <!-- Upload Document direct (PDF, Word, Images, etc.) -->
+                <!-- Upload Document direct -->
                 <div class="form-group">
-                  <label>Déposer votre document à imprimer / maquette</label>
+                  <label>Déposer votre document / maquette</label>
                   <div class="dropzone-area" id="print-dropzone">
                     <input type="file" id="print-file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp" class="dropzone-input" />
                     <div class="dropzone-content">
                       <span class="dropzone-icon">📄</span>
-                      <span class="dropzone-text" id="print-file-name">Cliquez ou glissez votre fichier ici (PDF, DOCX...)</span>
-                      <span class="dropzone-hint">PDF, Word, Images • Traitement confidentiel immédiat</span>
+                      <span class="dropzone-text" id="print-file-name">Cliquez ou glissez votre fichier (PDF, DOCX...)</span>
+                      <span class="dropzone-hint">Traitement confidentiel immédiat</span>
                     </div>
                   </div>
                 </div>
 
                 <div class="form-group">
-                  <label for="print-quantity">Instructions d'impression (pages, reliure, couleur ou N&B)</label>
-                  <input type="text" id="print-quantity" class="hub-input" placeholder="Ex: 1 exemplaire recto-verso couleur reliure plastique spirale..." required />
+                  <label for="print-quantity">Instructions (pages, couleur, reliure)</label>
+                  <input type="text" id="print-quantity" class="hub-input" placeholder="Ex: 1 ex. recto-verso couleur, reliure spirale" required />
                 </div>
               </div>
 
-              <!-- Bloc 2 : Option Livraison Yango pour impressions -->
+              <!-- Bloc 2 : Option Livraison Yango -->
               <div class="hub-form-block yango-block">
                 <div class="hub-block-header">
                   <span class="hub-step-badge">2</span>
-                  <span class="hub-step-label">Option Livraison Coursier Yango (Optionnel)</span>
+                  <span class="hub-step-label">Livraison Coursier Yango (Optionnel)</span>
                 </div>
                 <div class="form-group yango-delivery-mini-box">
                   <label class="custom-checkbox-row">
                     <input type="checkbox" id="print-yango-toggle" />
                     <span class="checkbox-label-text">
-                      <strong>🛵 Me faire livrer mes impressions/documents par coursier Yango</strong>
+                      <strong>🛵 Me faire livrer par coursier Yango</strong>
                     </span>
                   </label>
                   <div id="print-yango-subfield" class="yango-details hidden" style="margin-top: 0.5rem;">
-                    <input type="text" id="print-yango-address" class="hub-input" placeholder="Adresse exacte de livraison du colis" />
+                    <input type="text" id="print-yango-address" class="hub-input" placeholder="Adresse exacte de livraison" />
                   </div>
                 </div>
               </div>
@@ -529,7 +602,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
               <div class="form-actions-row dual-actions">
                 <button type="submit" id="btn-print-pay" class="btn btn-gold">
-                  <span>Envoyer & Payer en Ligne</span>
+                  <span>Envoyer &amp; Payer</span>
                 </button>
                 <a 
                   href={`https://wa.me/225${business.whatsapp}?text=${encodeURIComponent("Bonjour, j'ai des documents PDF ou un projet PAO à imprimer au Super U.")}`}
@@ -549,26 +622,34 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
       <!-- ================= 5. PANNEAU MOBILE MONEY DISTINCT ================= -->
       <div class="hub-panel" id="panel-mobile-money" data-panel-name="mobile-money">
-        <div class="panel-grid">
-          <div class="panel-info">
-            <div class="panel-badge-row">
-              <span class="gold-badge">📱 Pôle 05 • Mobile Money Agréé</span>
-              <span class="live-pill">Wave • Orange • MTN</span>
+        <div class="panel-shell">
+          <div class="panel-compact-header">
+            <div class="panel-compact-title-group">
+              <div class="panel-badge-row">
+                <span class="gold-badge">📱 Pôle 05 • Guichet Agréé</span>
+                <span class="live-pill">Wave • Orange • MTN • €/$</span>
+              </div>
+              <h3 class="panel-title font-serif">Mobile Money, Transferts &amp; Devises</h3>
             </div>
-            <h3 class="panel-title font-serif">Guichet Agréé & Coupe-File VIP Express</h3>
+            <button type="button" class="panel-info-toggle-btn" aria-expanded="false" aria-controls="info-drawer-mobile">
+              <span>ℹ️ Détails &amp; services</span>
+            </button>
+          </div>
+
+          <div id="info-drawer-mobile" class="panel-info-drawer" hidden>
             <p class="panel-desc">
-              Gagnez un temps précieux au centre commercial : préparez votre opération Mobile Money en ligne pour obtenir un code coupe-file prioritaire sans attente au guichet sécurisé du Super U Deux Plateaux.
+              Préparez votre opération en ligne pour obtenir un code coupe-file prioritaire sans attente au guichet sécurisé du Super U Deux Plateaux.
             </p>
             <div class="services-duo-pills">
               <span class="duo-pill">🌊 Wave Dépôt / Retrait</span>
               <span class="duo-pill">🍊 Orange Money</span>
               <span class="duo-pill">💛 MTN MoMo</span>
-              <span class="duo-pill">⚡ Push & Recharges</span>
+              <span class="duo-pill">💱 Devises € / $ ↔ FCFA</span>
             </div>
-            <ul class="panel-perks" style="margin-top: 1rem;">
-              <li>🔒 Zéro rupture de liquidité pour vos dépôts et retraits</li>
-              <li>🛡️ Espace climatisé, confidentiel et sécurisé au sein du Super U</li>
-              <li>🚗 Parking gratuit surveillé pour vos opérations financières</li>
+            <ul class="panel-perks" style="margin-top: 0.85rem;">
+              <li>🔒 Zéro rupture de liquidité pour dépôts, retraits &amp; change</li>
+              <li>💱 Achat d'Euros (€) / Dollars ($) ou conversion directe en FCFA</li>
+              <li>🛡️ Espace climatisé &amp; parking surveillé au Super U</li>
             </ul>
           </div>
 
@@ -578,34 +659,36 @@ const { business, yangoDelivery, services } = defaultSiteData;
               <div class="hub-form-block">
                 <div class="hub-block-header">
                   <span class="hub-step-badge">1</span>
-                  <span class="hub-step-label">Opération & Réseau Mobile Money</span>
+                  <span class="hub-step-label">Opération &amp; Réseau</span>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="fp-operation">Type d'opération</label>
                     <select id="fp-operation" class="hub-select">
-                      <option value="depot" selected>📥 Dépôt d'argent (Créditer un compte)</option>
-                      <option value="retrait">📤 Retrait d'argent (Espèces au guichet)</option>
-                      <option value="transfert">💸 Transfert / Envoi à un tiers</option>
+                      <option value="depot" selected>📥 Dépôt d'argent</option>
+                      <option value="retrait">📤 Retrait d'espèces</option>
+                      <option value="transfert">💸 Transfert à un tiers</option>
+                      <option value="achat_devises">💱 Devises (€ / $ ↔ FCFA)</option>
                     </select>
                   </div>
 
                   <div class="form-group">
-                    <label for="fp-operator">Réseau / Opérateur</label>
+                    <label for="fp-operator" id="fp-operator-label">Réseau / Opérateur</label>
                     <select id="fp-operator" class="hub-select">
                       <option value="wave">Wave</option>
                       <option value="orange">Orange Money</option>
                       <option value="mtn">MTN Mobile Money</option>
+                      <option value="eur_fcfa">Euro (€) ↔ FCFA</option>
+                      <option value="usd_fcfa">Dollar ($) ↔ FCFA</option>
                     </select>
                   </div>
                 </div>
 
-                <!-- Guide visuel explicatif dynamique selon l'opération -->
                 <div id="fp-operation-guide" class="fp-guide-banner">
                   <span class="fp-guide-icon">💡</span>
                   <span id="fp-guide-text">
-                    <strong>Dépôt en espèces :</strong> Précisez le numéro du compte à créditer et le nom du destinataire pour vérification sécurisée au guichet.
+                    <strong>Dépôt en espèces :</strong> Précisez le compte à créditer et le nom du destinataire.
                   </span>
                 </div>
 
@@ -615,11 +698,11 @@ const { business, yangoDelivery, services } = defaultSiteData;
                 </div>
               </div>
 
-              <!-- Bloc 2 : Informations Bénéficiaire (Dépôt / Transfert - MASQUÉ AUTOMATIQUEMENT POUR RETRAIT) -->
+              <!-- Bloc 2 : Informations Bénéficiaire -->
               <div id="fp-beneficiary-section" class="hub-form-block">
                 <div class="hub-block-header">
                   <span class="hub-step-badge">2</span>
-                  <span class="hub-step-label" id="fp-beneficiary-step-title">Compte Bénéficiaire (à créditer)</span>
+                  <span class="hub-step-label" id="fp-beneficiary-step-title">Compte Bénéficiaire</span>
                 </div>
 
                 <div class="form-row-2">
@@ -629,20 +712,17 @@ const { business, yangoDelivery, services } = defaultSiteData;
                   </div>
 
                   <div class="form-group">
-                    <label for="fp-recipient-name" id="fp-recipient-name-label">Nom complet du titulaire bénéficiaire</label>
+                    <label for="fp-recipient-name" id="fp-recipient-name-label">Nom complet du titulaire</label>
                     <input type="text" id="fp-recipient-name" class="hub-input" placeholder="Ex: Koné Ibrahim" />
                   </div>
                 </div>
-                <small class="fp-security-note" id="fp-security-note">
-                  🔒 Contrôle de sécurité guichet : Le nom du bénéficiaire sera vérifié par l'agent avant toute validation.
-                </small>
               </div>
 
-              <!-- Bloc 3 : Vos Coordonnées (Client) -->
+              <!-- Bloc 3 : Vos Coordonnées -->
               <div class="hub-form-block">
                 <div class="hub-block-header">
                   <span class="hub-step-badge" id="fp-client-step-num">3</span>
-                  <span class="hub-step-label" id="fp-client-step-title">Vos Coordonnées (Déposant)</span>
+                  <span class="hub-step-label" id="fp-client-step-title">Vos Coordonnées</span>
                 </div>
 
                 <div class="form-row-2">
@@ -652,7 +732,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
                   </div>
 
                   <div class="form-group">
-                    <label for="fp-phone" id="fp-phone-label">Votre Numéro WhatsApp (reçu)</label>
+                    <label for="fp-phone" id="fp-phone-label">Votre Numéro WhatsApp</label>
                     <input type="tel" id="fp-phone" class="hub-input" placeholder="+225 07..." required />
                   </div>
                 </div>
@@ -660,7 +740,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
               <div class="form-actions-row">
                 <button type="submit" id="btn-fp-submit" class="btn btn-gold w-100">
-                  <span id="btn-fp-label">⚡ Obtenir mon Code Coupe-File Dépôt</span>
+                  <span id="btn-fp-label">⚡ Obtenir mon Code Coupe-File</span>
                 </button>
               </div>
 
@@ -670,7 +750,6 @@ const { business, yangoDelivery, services } = defaultSiteData;
         </div>
       </div>
 
-      </div>
     </div>
   </div>
 </dialog>
@@ -681,10 +760,11 @@ const { business, yangoDelivery, services } = defaultSiteData;
     border: none;
     background: transparent;
     padding: 0;
-    height: 100%;
-    max-width: 1240px;
-    width: 95vw;
-    margin: 0 auto;
+    height: min(94dvh, 920px);
+    max-height: 94dvh;
+    max-width: 1180px;
+    width: min(96vw, 1180px);
+    margin: auto;
     border-radius: 24px;
     box-shadow: 0 35px 100px rgba(0, 0, 0, 0.88), 0 0 50px rgba(212, 175, 55, 0.22);
     overflow: hidden;
@@ -703,6 +783,8 @@ const { business, yangoDelivery, services } = defaultSiteData;
     display: flex;
     flex-direction: column;
     height: 100%;
+    width: 100%;
+    max-width: 100%;
     position: relative;
     overflow: hidden;
   }
@@ -805,47 +887,31 @@ const { business, yangoDelivery, services } = defaultSiteData;
     transform: rotate(90deg);
   }
 
-  /* Scrollable area inside modal */
+  /* Top Tabs Strip */
   .hub-modal-scroll-area {
-    padding: 1.5rem 1.75rem 2.5rem;
+    padding: 0.75rem 1.25rem;
     position: relative;
     z-index: 5;
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 1.6rem;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(212, 175, 55, 0.4) rgba(6, 17, 34, 0.6);
-  }
-
-  .hub-modal-scroll-area::-webkit-scrollbar {
-    width: 8px;
-  }
-  .hub-modal-scroll-area::-webkit-scrollbar-track {
-    background: rgba(6, 17, 34, 0.6);
-  }
-  .hub-modal-scroll-area::-webkit-scrollbar-thumb {
-    background: rgba(212, 175, 55, 0.4);
-    border-radius: 4px;
+    max-width: 100%;
   }
 
   @media (max-width: 768px) {
     .hub-modal-header {
-      padding: 1rem 1.15rem;
+      padding: 0.85rem 1rem;
     }
     .hub-modal-title {
-      font-size: 1.15rem;
-    }
-    .hub-modal-subtitle {
-      font-size: 0.75rem;
+      font-size: 1.1rem;
     }
     .hub-modal-scroll-area {
-      padding: 1rem 1rem 2rem;
+      padding: 0.55rem 0.65rem;
     }
     .hub-modal-icon-badge {
-      width: 40px;
-      height: 40px;
-      font-size: 1.3rem;
+      width: 38px;
+      height: 38px;
+      font-size: 1.2rem;
     }
   }
 
@@ -1051,10 +1117,12 @@ const { business, yangoDelivery, services } = defaultSiteData;
   .tab-btn-title {
     font-size: 0.92rem;
     font-weight: 800;
-    line-height: 1.25;
+    line-height: 1.2;
     color: #ffffff;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
-    word-break: break-word;
+    word-break: normal;
+    overflow-wrap: normal;
+    white-space: nowrap;
   }
 
   .hub-tab-btn.active .tab-btn-title {
@@ -1121,13 +1189,13 @@ const { business, yangoDelivery, services } = defaultSiteData;
     }
 
     .tab-btn-icon {
-      font-size: 1.75rem;
+      font-size: 1.65rem;
     }
 
     .tab-btn-title {
       font-size: 0.68rem;
       line-height: 1.12;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.02em;
     }
 
     .tab-btn-badge {
@@ -1137,66 +1205,175 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
   @media (max-width: 400px) {
     .hub-tabs-grid {
-      gap: 0.25rem;
+      gap: 0.2rem;
     }
 
     .hub-tab-btn {
-      padding: 0.45rem 0.15rem 0.4rem;
+      padding: 0.42rem 0.1rem 0.38rem;
       border-radius: 10px;
       gap: 0.2rem;
     }
 
     .tab-btn-icon {
-      font-size: 1.5rem;
+      font-size: 1.4rem;
     }
 
     .tab-btn-title {
       font-size: 0.6rem;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.03em;
     }
   }
 
-  /* Panels Box - High-Contrast Solid Glass Card */
+  /* Panels Box - Scrollable Main Content + Unique Per-Pole Themes */
   .hub-panels-box {
-    box-shadow: 0 0 10Px 1px gold;
+    --hub-accent: #f5d36e;
+    --hub-accent-soft: rgba(212, 175, 55, 0.22);
+    --hub-step-bg: var(--gold-gradient);
+    --hub-step-color: var(--navy-950);
     z-index: 10;
-    overflow: scroll;
-    box-shadow: 0 0 10px 1px gold;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
     position: relative;
-    padding: 2.25rem;
+    margin: 0 1.25rem 1.25rem;
+    padding: 1.6rem 1.75rem;
     border-radius: var(--radius-xl);
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    background: rgba(7, 18, 36, 0.94);
+    border: 1.5px solid rgba(212, 175, 55, 0.35);
+    background: rgba(7, 18, 36, 0.96);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    transition: border-color 0.45s ease, box-shadow 0.45s ease;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.35) transparent;
   }
 
-  .hub-modal-wrapper[data-active-theme="studio"] .hub-panels-box,
-  .interactive-hub-section[data-active-theme="studio"] .hub-panels-box {
+  .hub-panels-box::before,
+  .hub-panels-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.4s ease, background 0.4s ease;
+  }
+
+  .hub-panels-box::after {
+    inset: 0 0 auto 0;
+    height: 3px;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+
+  @media (max-width: 768px) {
+    .hub-panels-box {
+      margin: 0 0.55rem 0.65rem;
+      padding: 1rem 0.85rem 1.25rem;
+      border-radius: 16px;
+    }
+  }
+
+  /* 1. Studio Photo Theme: Warm Golden Cinema Spotlight */
+  .hub-modal-wrapper[data-active-theme="studio"] .hub-panels-box {
+    --hub-accent: #f6d365;
+    --hub-accent-soft: rgba(246, 211, 101, 0.22);
+    --hub-step-bg: linear-gradient(135deg, #ffea9f 0%, #d4af37 100%);
+    --hub-step-color: #050d1a;
+    background: linear-gradient(165deg, rgba(22, 19, 14, 0.96) 0%, rgba(10, 16, 30, 0.98) 100%);
     border-color: rgba(246, 211, 101, 0.6);
-    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.2);
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.22);
   }
-  .hub-modal-wrapper[data-active-theme="reparation"] .hub-panels-box,
-  .interactive-hub-section[data-active-theme="reparation"] .hub-panels-box {
-    border-color: rgba(0, 150, 255, 0.6);
-    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 134, 229, 0.2);
+  .hub-modal-wrapper[data-active-theme="studio"] .hub-panels-box::before {
+    background:
+      radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.22) 0%, transparent 48%),
+      radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.12) 0%, transparent 45%);
   }
-  .hub-modal-wrapper[data-active-theme="boutique"] .hub-panels-box,
-  .interactive-hub-section[data-active-theme="boutique"] .hub-panels-box {
-    border-color: rgba(245, 158, 11, 0.6);
-    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(245, 158, 11, 0.2);
+  .hub-modal-wrapper[data-active-theme="studio"] .hub-panels-box::after {
+    background: linear-gradient(90deg, transparent, #f6d365, transparent);
   }
-  .hub-modal-wrapper[data-active-theme="bureautique"] .hub-panels-box,
-  .interactive-hub-section[data-active-theme="bureautique"] .hub-panels-box {
-    border-color: rgba(16, 185, 129, 0.6);
-    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(16, 185, 129, 0.2);
+
+  /* 2. Réparation Tech Theme: Precision Cyan Tech Lab */
+  .hub-modal-wrapper[data-active-theme="reparation"] .hub-panels-box {
+    --hub-accent: #38bdf8;
+    --hub-accent-soft: rgba(56, 189, 248, 0.2);
+    --hub-step-bg: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    --hub-step-color: #041322;
+    background: linear-gradient(165deg, rgba(7, 22, 42, 0.97) 0%, rgba(4, 13, 28, 0.99) 100%);
+    border-color: rgba(56, 189, 248, 0.6);
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 134, 229, 0.24);
   }
-  .hub-modal-wrapper[data-active-theme="mobile-money"] .hub-panels-box,
-  .interactive-hub-section[data-active-theme="mobile-money"] .hub-panels-box {
-    border-color: rgba(249, 115, 22, 0.6);
-    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(249, 115, 22, 0.2);
+  .hub-modal-wrapper[data-active-theme="reparation"] .hub-panels-box::before {
+    background-image:
+      radial-gradient(circle at 88% 10%, rgba(56, 189, 248, 0.24) 0%, transparent 45%),
+      radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+    background-size: auto, 22px 22px;
+  }
+  .hub-modal-wrapper[data-active-theme="reparation"] .hub-panels-box::after {
+    background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+  }
+
+  /* 3. Boutique Theme: Royal Velvet & Champagne Luxury Showroom */
+  .hub-modal-wrapper[data-active-theme="boutique"] .hub-panels-box {
+    --hub-accent: #fbbf24;
+    --hub-accent-soft: rgba(251, 191, 36, 0.22);
+    --hub-step-bg: linear-gradient(135deg, #fde68a 0%, #d97706 100%);
+    --hub-step-color: #160a24;
+    background: linear-gradient(165deg, rgba(24, 12, 38, 0.97) 0%, rgba(10, 12, 26, 0.99) 100%);
+    border-color: rgba(251, 191, 36, 0.6);
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(245, 158, 11, 0.22);
+  }
+  .hub-modal-wrapper[data-active-theme="boutique"] .hub-panels-box::before {
+    background:
+      radial-gradient(circle at 82% 12%, rgba(192, 132, 252, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 18% 85%, rgba(251, 191, 36, 0.14) 0%, transparent 45%),
+      repeating-linear-gradient(45deg, rgba(251, 191, 36, 0.03) 0px, rgba(251, 191, 36, 0.03) 2px, transparent 2px, transparent 18px);
+  }
+  .hub-modal-wrapper[data-active-theme="boutique"] .hub-panels-box::after {
+    background: linear-gradient(90deg, #c084fc, #fbbf24, #c084fc);
+  }
+
+  /* 4. Bureautique & PAO Theme: Architectural Drafting Grid + CMYK Accent */
+  .hub-modal-wrapper[data-active-theme="bureautique"] .hub-panels-box {
+    --hub-accent: #34d399;
+    --hub-accent-soft: rgba(52, 211, 153, 0.2);
+    --hub-step-bg: linear-gradient(135deg, #34d399 0%, #059669 100%);
+    --hub-step-color: #031b14;
+    background: linear-gradient(165deg, rgba(8, 26, 26, 0.97) 0%, rgba(5, 14, 22, 0.99) 100%);
+    border-color: rgba(52, 211, 153, 0.6);
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(16, 185, 129, 0.22);
+  }
+  .hub-modal-wrapper[data-active-theme="bureautique"] .hub-panels-box::before {
+    background-image:
+      linear-gradient(rgba(52, 211, 153, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(52, 211, 153, 0.06) 1px, transparent 1px),
+      radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.18) 0%, transparent 45%);
+    background-size: 24px 24px, 24px 24px, auto;
+  }
+  .hub-modal-wrapper[data-active-theme="bureautique"] .hub-panels-box::after {
+    background: linear-gradient(90deg, #06b6d4, #ec4899, #facc15, #10b981);
+  }
+
+  /* 5. Mobile Money & Devises Theme: Fintech Emerald & Wave Azure */
+  .hub-modal-wrapper[data-active-theme="mobile-money"] .hub-panels-box {
+    --hub-accent: #2dd4bf;
+    --hub-accent-soft: rgba(45, 212, 191, 0.2);
+    --hub-step-bg: linear-gradient(135deg, #2dd4bf 0%, #0284c7 100%);
+    --hub-step-color: #031520;
+    background: linear-gradient(165deg, rgba(6, 26, 36, 0.97) 0%, rgba(5, 14, 28, 0.99) 100%);
+    border-color: rgba(45, 212, 191, 0.6);
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 134, 229, 0.24);
+  }
+  .hub-modal-wrapper[data-active-theme="mobile-money"] .hub-panels-box::before {
+    background:
+      radial-gradient(circle at 85% 12%, rgba(0, 134, 229, 0.24) 0%, transparent 45%),
+      radial-gradient(circle at 12% 88%, rgba(16, 185, 129, 0.2) 0%, transparent 45%),
+      repeating-linear-gradient(-45deg, rgba(45, 212, 191, 0.03) 0px, rgba(45, 212, 191, 0.03) 2px, transparent 2px, transparent 16px);
+  }
+  .hub-modal-wrapper[data-active-theme="mobile-money"] .hub-panels-box::after {
+    background: linear-gradient(90deg, #0086e5, #10b981, #f59e0b);
   }
 
   /* Yango Dual Options & Interactive Map Styling */
@@ -1314,6 +1491,10 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
   .hub-panel {
     display: none;
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    min-width: 0;
     animation: fadeInHub 0.35s ease forwards;
   }
 
@@ -1326,32 +1507,78 @@ const { business, yangoDelivery, services } = defaultSiteData;
     to { opacity: 1; transform: translateY(0); }
   }
 
-  .panel-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 2.5rem;
-    align-items: start;
+  .panel-shell {
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    min-width: 0;
   }
 
-  @media (max-width: 900px) {
-    .panel-grid {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
+  .panel-shell.panel-shell-wide {
+    max-width: 100%;
+  }
+
+  .panel-compact-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .panel-compact-title-group {
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  .panel-info-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.48rem 0.9rem;
+    border-radius: 999px;
+    background: var(--hub-accent-soft);
+    border: 1px solid var(--hub-accent);
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+
+  .panel-info-toggle-btn:hover,
+  .panel-info-toggle-btn[aria-expanded="true"] {
+    background: var(--hub-accent);
+    color: #050d1a;
+  }
+
+  .panel-info-drawer {
+    background: rgba(5, 13, 26, 0.72);
+    border: 1px solid var(--hub-accent-soft);
+    border-left: 3px solid var(--hub-accent);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .panel-info-drawer[hidden] {
+    display: none;
   }
 
   .panel-badge-row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
+    gap: 0.65rem;
+    margin-bottom: 0.45rem;
     flex-wrap: wrap;
   }
 
   .live-pill {
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     font-weight: 700;
-    padding: 0.25rem 0.75rem;
+    padding: 0.24rem 0.72rem;
     border-radius: var(--radius-full);
     background: rgba(34, 197, 94, 0.15);
     border: 1px solid #22c55e;
@@ -1365,41 +1592,67 @@ const { business, yangoDelivery, services } = defaultSiteData;
   }
 
   .panel-title {
-    font-size: 1.6rem;
+    font-size: clamp(1.22rem, 2.4vw, 1.55rem);
     font-weight: 700;
     color: #ffffff;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0;
     line-height: 1.25;
   }
 
   .panel-desc {
-    font-size: 0.92rem;
-    color: var(--ivory-muted);
-    line-height: 1.6;
-    margin-bottom: 1.25rem;
+    font-size: 0.94rem;
+    color: #e5ebf3;
+    line-height: 1.55;
+    margin-bottom: 0.85rem;
   }
 
   .panel-perks {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    font-size: 0.88rem;
-    color: #d1d5db;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+    padding: 0;
+    margin: 0;
   }
 
-  /* Forms styling */
+  /* Forms styling & Overflow Protection */
+  .panel-form-box,
+  .hub-form,
+  .hub-form-block,
+  .form-row-2,
+  .form-row-2 > *,
+  .form-group {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hub-panels-box .btn {
+    white-space: normal;
+    word-break: break-word;
+    text-align: center;
+    line-height: 1.3;
+  }
+
   .panel-form-box {
-    background: rgba(6, 14, 26, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(6, 14, 26, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: var(--radius-lg);
-    padding: 1.75rem;
+    padding: 1.35rem;
+  }
+
+  @media (max-width: 640px) {
+    .panel-form-box {
+      padding: 0.95rem 0.8rem;
+    }
   }
 
   .hub-form {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.95rem;
   }
 
   .form-group {
@@ -1409,28 +1662,31 @@ const { business, yangoDelivery, services } = defaultSiteData;
   }
 
   .form-group label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--ivory-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #e2e8f0;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
 
   .hub-input, .hub-select {
     width: 100%;
-    padding: 0.75rem 1rem;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.75rem 0.95rem;
     border-radius: var(--radius-md);
-    background: rgba(14, 32, 60, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(14, 32, 60, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     color: #ffffff;
-    font-size: 0.9rem;
+    font-size: 0.94rem;
     outline: none;
+    text-overflow: ellipsis;
     transition: all 0.2s ease;
   }
 
   .hub-input:focus, .hub-select:focus {
-    border-color: var(--gold-400);
-    box-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
+    border-color: var(--hub-accent);
+    box-shadow: 0 0 10px var(--hub-accent-soft);
   }
 
   .form-row-2 {
@@ -1447,17 +1703,23 @@ const { business, yangoDelivery, services } = defaultSiteData;
 
   /* Unified 3-Step Form Blocks */
   .hub-form-block {
-    background: rgba(10, 24, 46, 0.45);
-    border: 1px solid rgba(212, 175, 55, 0.16);
+    background: rgba(10, 24, 46, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: var(--radius-md);
-    padding: 1.15rem 1.25rem;
-    margin-bottom: 1.15rem;
+    padding: 1.05rem 1.1rem;
+    margin-bottom: 0;
     transition: border-color 0.25s ease, background 0.25s ease;
   }
 
+  @media (max-width: 640px) {
+    .hub-form-block {
+      padding: 0.85rem 0.8rem;
+    }
+  }
+
   .hub-form-block:focus-within {
-    border-color: rgba(212, 175, 55, 0.38);
-    background: rgba(12, 28, 56, 0.65);
+    border-color: var(--hub-accent);
+    background: rgba(12, 28, 56, 0.75);
   }
 
   .hub-form-block.yango-block {
@@ -1469,7 +1731,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin-bottom: 0.95rem;
+    margin-bottom: 0.9rem;
     padding-bottom: 0.45rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
@@ -1478,18 +1740,18 @@ const { business, yangoDelivery, services } = defaultSiteData;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background: var(--gold-gradient);
-    color: var(--navy-950);
-    font-size: 0.75rem;
+    background: var(--hub-step-bg);
+    color: var(--hub-step-color);
+    font-size: 0.78rem;
     font-weight: 800;
     flex-shrink: 0;
   }
 
   .hub-step-label {
-    font-size: 0.86rem;
+    font-size: 0.92rem;
     font-weight: 700;
     color: #ffffff;
     letter-spacing: 0.01em;
@@ -1655,68 +1917,195 @@ const { business, yangoDelivery, services } = defaultSiteData;
     display: none;
   }
 
-  /* Boutique CTA Card */
-  .boutique-cta-card {
-    background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(14, 32, 60, 0.8) 100%);
-    border: 1px solid rgba(212, 175, 55, 0.4);
-    border-radius: var(--radius-lg);
-    padding: 1.5rem;
-    text-align: center;
-    margin-bottom: 1.25rem;
+  /* Embedded Boutique Catalog in Hub */
+  .boutique-hub-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
   }
 
-  .b-cta-title {
-    font-size: 1.1rem;
-    color: #ffffff;
-    margin-bottom: 0.5rem;
+  .hub-btq-cart-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.85rem;
+    border-radius: 999px;
+    background: var(--gold-gradient);
+    color: var(--navy-950);
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
   }
 
-  .b-cta-text {
-    font-size: 0.86rem;
-    color: var(--ivory-muted);
-    margin-bottom: 1.25rem;
-    line-height: 1.5;
+  .hub-cart-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--navy-950);
+    color: var(--gold-300);
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  .hub-callback-drawer {
+    margin-bottom: 1rem;
+  }
+
+  .hub-callback-drawer[hidden] {
+    display: none;
   }
 
   .callback-request-box {
-    padding: 1.25rem;
-    background: rgba(14, 32, 60, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1rem;
+    background: rgba(14, 32, 60, 0.72);
+    border: 1px solid var(--hub-accent-soft);
     border-radius: var(--radius-md);
   }
 
   .cb-title {
-    font-size: 0.88rem;
+    font-size: 0.94rem;
     color: #ffffff;
     margin-bottom: 0.75rem;
   }
 
-  .two-pillars-box {
+  .hub-btq-toolbar {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
-    margin-top: 1rem;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
   }
 
-  .pillar-col {
-    background: rgba(14, 32, 60, 0.5);
-    border-left: 3px solid var(--gold-400);
-    padding: 0.75rem 1rem;
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  .hub-btq-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
 
-  .pillar-title {
-    display: block;
-    font-size: 0.88rem;
-    color: var(--gold-400);
-    margin-bottom: 0.2rem;
-  }
-
-  .pillar-col p {
+  .hub-btq-filter-btn {
+    padding: 0.38rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(14, 32, 60, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
     font-size: 0.82rem;
-    color: var(--ivory-muted);
-    line-height: 1.4;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .hub-btq-filter-btn.active {
+    background: var(--gold-gradient);
+    color: var(--navy-950);
+    border-color: #ffe082;
+  }
+
+  .hub-boutique-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 0.9rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  @media (max-width: 540px) {
+    .hub-boutique-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .hub-boutique-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .hub-btq-card {
+    display: flex;
+    flex-direction: column;
+    background: rgba(8, 20, 40, 0.88);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 14px;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .hub-btq-card.hidden {
+    display: none;
+  }
+
+  .hub-btq-media {
+    position: relative;
+    height: 130px;
+    overflow: hidden;
+  }
+
+  .hub-btq-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hub-btq-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(5, 13, 26, 0.85);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .hub-btq-body {
+    padding: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hub-btq-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.3;
     margin: 0;
+  }
+
+  .hub-btq-price {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #fbbf24;
+  }
+
+  .hub-btq-actions {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+
+  .hub-btq-actions .btq-add-cart-btn {
+    flex: 1;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .hub-btq-wa {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.9rem;
+    flex-shrink: 0;
   }
 
   /* Sub Tabs inside Bureautique */
@@ -1867,6 +2256,86 @@ const { business, yangoDelivery, services } = defaultSiteData;
           }, 150);
         }
       });
+    });
+
+    // 1b. Collapsible info drawers inside each service panel
+    document.querySelectorAll<HTMLButtonElement>('.panel-info-toggle-btn[aria-controls]').forEach(btn => {
+      if ((btn as any)._drawerBound) return;
+      (btn as any)._drawerBound = true;
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('aria-controls');
+        const drawer = targetId ? document.getElementById(targetId) : null;
+        if (!drawer) return;
+        const isHidden = drawer.hasAttribute('hidden');
+        if (isHidden) {
+          drawer.removeAttribute('hidden');
+          btn.setAttribute('aria-expanded', 'true');
+        } else {
+          drawer.setAttribute('hidden', '');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+
+    // 1c. Embedded Boutique filtering, cart sync & cart jump
+    const hubBtqSearch = document.getElementById('hub-btq-search') as HTMLInputElement | null;
+    const hubBtqFilterBtns = document.querySelectorAll<HTMLButtonElement>('.hub-btq-filter-btn');
+    const hubBtqCards = document.querySelectorAll<HTMLElement>('#hub-boutique-grid .hub-btq-card');
+    const hubOpenCartBtn = document.getElementById('hub-open-cart-btn');
+    const hubCartCount = document.getElementById('hub-btq-cart-count');
+    let activeHubCat = 'all';
+
+    function filterHubBoutique() {
+      const q = (hubBtqSearch?.value || '').trim().toLowerCase();
+      hubBtqCards.forEach(card => {
+        const cat = card.getAttribute('data-hub-cat') || '';
+        const pillar = card.getAttribute('data-hub-pillar') || '';
+        const text = card.getAttribute('data-hub-search') || '';
+        const matchCat =
+          activeHubCat === 'all' ||
+          cat === activeHubCat ||
+          (activeHubCat === 'hightech' && pillar === 'hightech');
+        const matchQuery = !q || text.includes(q);
+        card.classList.toggle('hidden', !(matchCat && matchQuery));
+      });
+    }
+
+    hubBtqFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        hubBtqFilterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeHubCat = btn.getAttribute('data-hub-cat') || 'all';
+        filterHubBoutique();
+      });
+    });
+
+    hubBtqSearch?.addEventListener('input', filterHubBoutique);
+
+    function syncHubCartBadge() {
+      if (!hubCartCount) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem('bcps_boutique_cart') || '[]');
+        const count = Array.isArray(saved)
+          ? saved.reduce((sum: number, item: any) => sum + (Number(item.quantity) || 0), 0)
+          : 0;
+        hubCartCount.textContent = String(count);
+      } catch (_) {}
+    }
+
+    syncHubCartBadge();
+    if (!(window as any)._hubCartSyncBound) {
+      (window as any)._hubCartSyncBound = true;
+      window.addEventListener('cart-updated', syncHubCartBadge);
+    }
+
+    hubOpenCartBtn?.addEventListener('click', () => {
+      const hubModalEl = document.getElementById('modal-interactive-hub') as HTMLDialogElement | null;
+      const boutiqueModalEl = document.getElementById('boutique-modal') as HTMLDialogElement | null;
+      hubModalEl?.close();
+      if (boutiqueModalEl) {
+        if (!boutiqueModalEl.open) boutiqueModalEl.showModal();
+        window.dispatchEvent(new CustomEvent('render-cart-view'));
+      }
     });
 
     // Helper to send formatted message to WhatsApp
@@ -2484,8 +2953,32 @@ const { business, yangoDelivery, services } = defaultSiteData;
       const guideText = document.getElementById('fp-guide-text');
       const amountLabel = document.getElementById('fp-amount-label');
       const btnLabel = document.getElementById('btn-fp-label');
+      const opLabel = document.getElementById('fp-operator-label');
 
-      if (op === 'retrait') {
+      if (op === 'achat_devises') {
+        if (benefSection) benefSection.style.display = 'none';
+        if (recipientInput) {
+          recipientInput.required = false;
+          recipientInput.value = '';
+        }
+        if (recipientNameInput) {
+          recipientNameInput.required = false;
+          recipientNameInput.value = '';
+        }
+
+        if (opLabel) opLabel.textContent = 'Devise concernée (€ / $)';
+        if (clientStepNum) clientStepNum.textContent = '2';
+        if (clientStepTitle) clientStepTitle.textContent = 'Vos Coordonnées (Opération de Change)';
+        if (clientNameLabel) clientNameLabel.textContent = 'Votre Nom complet';
+        if (phoneLabel) phoneLabel.textContent = 'Votre Numéro de téléphone / WhatsApp';
+        if (phoneInput) phoneInput.placeholder = '+225 07...';
+        if (amountLabel) amountLabel.textContent = 'Montant souhaité (€, $ ou FCFA)';
+        if (guideText) {
+          guideText.innerHTML = '<strong>Achat &amp; Conversion de Devises :</strong> Sélectionnez Euro (€) ou Dollar ($) ci-dessus. Indiquez le montant à acheter ou à convertir en FCFA. Le taux du jour vous est confirmé immédiatement au guichet.';
+        }
+        if (btnLabel) btnLabel.textContent = '💱 Réserver mon Opération de Change VIP';
+      } else if (op === 'retrait') {
+        if (opLabel) opLabel.textContent = 'Réseau / Opérateur';
         // RETRAIT D'ARGENT: Hide beneficiary block completely!
         if (benefSection) benefSection.style.display = 'none';
         if (recipientInput) {
@@ -2508,6 +3001,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
         }
         if (btnLabel) btnLabel.textContent = '⚡ Valider & Obtenir mon Coupe-File Retrait';
       } else if (op === 'transfert') {
+        if (opLabel) opLabel.textContent = 'Réseau / Opérateur';
         // ENVOI / TRANSFERT A UN TIERS
         if (benefSection) benefSection.style.display = 'block';
         if (recipientInput) recipientInput.required = true;
@@ -2527,6 +3021,7 @@ const { business, yangoDelivery, services } = defaultSiteData;
         }
         if (btnLabel) btnLabel.textContent = '⚡ Obtenir mon Coupe-File Transfert';
       } else {
+        if (opLabel) opLabel.textContent = 'Réseau / Opérateur';
         // DEPOT D'ARGENT (Default)
         if (benefSection) benefSection.style.display = 'block';
         if (recipientInput) recipientInput.required = true;
@@ -2647,16 +3142,10 @@ const { business, yangoDelivery, services } = defaultSiteData;
         hubModal.close();
       });
 
-      // Close on backdrop click
+      // Close only on genuine user click directly on the dialog backdrop
       hubModal.addEventListener('click', (e) => {
-        const rect = hubModal.getBoundingClientRect();
-        const isInDialog = (
-          rect.top <= e.clientY &&
-          e.clientY <= rect.top + rect.height &&
-          rect.left <= e.clientX &&
-          e.clientX <= rect.left + rect.width
-        );
-        if (!isInDialog) {
+        if (!e.isTrusted) return;
+        if (e.target === hubModal) {
           hubModal.close();
         }
       });
@@ -2683,18 +3172,16 @@ const { business, yangoDelivery, services } = defaultSiteData;
       }
     }
 
-    // Direct binding on existing elements
-    document.querySelectorAll<HTMLElement>('.open-interactive-hub-trigger, .card-trigger-hub-btn, a[href="#service-hub"]').forEach(btn => {
-      btn.addEventListener('click', (e) => handleHubTrigger(btn, e));
-    });
-
-    // Delegated click handler on document to guarantee any dynamically loaded / clicked trigger works
-    document.addEventListener('click', (e: MouseEvent) => {
-      const trigger = (e.target as HTMLElement)?.closest<HTMLElement>('.open-interactive-hub-trigger, .card-trigger-hub-btn, a[href="#service-hub"]');
-      if (trigger) {
-        handleHubTrigger(trigger, e);
-      }
-    });
+    // Delegated click handler on document to guarantee all triggers work without duplicate bindings
+    if (!(document as any)._hubDelegatedBound) {
+      (document as any)._hubDelegatedBound = true;
+      document.addEventListener('click', (e: MouseEvent) => {
+        const trigger = (e.target as HTMLElement)?.closest<HTMLElement>('.open-interactive-hub-trigger, .card-trigger-hub-btn, a[href="#service-hub"]');
+        if (trigger) {
+          handleHubTrigger(trigger, e);
+        }
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

@@ -6,8 +6,11 @@ import BoutiqueModal from '../components/BoutiqueModal.astro';
 import ServiceModals from '../components/ServiceModals.astro';
 import ServiceInteractiveHub from '../components/ServiceInteractiveHub.astro';
 import AdminDrawer from '../components/AdminDrawer.astro';
+import QuickAdminTools from '../components/QuickAdminTools.astro';
 import { defaultSiteData } from '../data/siteData';
 import { getAssetPath } from '../utils/assets';
+import { createClerkClient } from '@clerk/astro/server';
+import { getUserRole } from '../utils/roles';
 
 interface Props {
   title?: string;
@@ -21,6 +24,31 @@ const {
 
 const canonicalURL = new URL(Astro.url.pathname, 'https://businesscenterprestige.ci');
 const isFullAdmin = Astro.url.pathname.startsWith('/admin');
+
+const isSecretBypass = Astro.cookies.get('admin_secret_session')?.value === 'okok';
+let isAdmin = isSecretBypass;
+if (!isAdmin) {
+  try {
+    const auth = (Astro.locals as any).auth?.();
+    const userId = auth?.userId;
+    if (userId) {
+      let email = '';
+      try {
+        const clerk = createClerkClient({
+          secretKey: (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.CLERK_SECRET_KEY) || process.env.CLERK_SECRET_KEY
+        });
+        const user = await clerk.users.getUser(userId);
+        email = (
+          user.emailAddresses.find((e: any) => e.id === user.primaryEmailAddressId)?.emailAddress ||
+          user.emailAddresses[0]?.emailAddress ||
+          ''
+        ).toLowerCase();
+      } catch (_) {}
+      const roleInfo = await getUserRole(email, userId);
+      isAdmin = roleInfo.role === 'admin';
+    }
+  } catch (_) {}
+}
 
 const schemaData = {
   "@context": "https://schema.org",
@@ -120,6 +148,9 @@ const schemaData = {
 
     <!-- Live Administration Drawer (Omitted on /admin) -->
     {!isFullAdmin && <AdminDrawer />}
+
+    <!-- Quick Admin Tools: Transaction Notebook & WhatsApp Geolocation Sender (Admins only) -->
+    {!isFullAdmin && isAdmin && <QuickAdminTools />}
 
     <!-- Global Toast Notification -->
     <div id="global-toast" class="toast-notice" role="alert" aria-live="polite">

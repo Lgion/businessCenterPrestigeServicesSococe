@@ -1,34 +1,134 @@
 ---
 import { defaultSiteData } from '../data/siteData';
+import PaymentLogo from './PaymentLogo.astro';
+
 const { wavePayment, business } = defaultSiteData;
+
+type PaymentMethodId = 'wave' | 'orange' | 'mtn' | 'djamo' | 'push';
+
+function formatCiPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length === 10) {
+    return digits.replace(/(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4 $5');
+  }
+  return phone;
+}
+
+const wavePhone = wavePayment.merchantPhone;
+const orangePhone = business.phone;
+const whatsappPhone = business.whatsapp;
+
+interface MethodConfig {
+  id: PaymentMethodId;
+  tabLabel: string;
+  headerTitle: string;
+  brandName: string;
+  phone: string;
+  phoneFormatted: string;
+  badgeText: string;
+  steps: Array<{ before: string; strong: string; after: string }>;
+}
+
+const paymentMethods: MethodConfig[] = [
+  {
+    id: 'wave',
+    tabLabel: 'Wave',
+    headerTitle: 'Paiement Wave',
+    brandName: 'wave',
+    phone: wavePhone,
+    phoneFormatted: formatCiPhone(wavePhone),
+    badgeText: `PARTENAIRES AGRÉÉS : ${wavePayment.partnerBanks}`,
+    steps: [
+      { before: "Ouvrez l'application ", strong: "Wave Côte d'Ivoire", after: ' sur votre smartphone.' },
+      { before: 'Appuyez sur ', strong: 'Scanner', after: ` et visez ce QR code (ou transférez au ${formatCiPhone(wavePhone)}).` },
+      { before: 'Validez le règlement pour ', strong: business.name, after: '.' },
+    ],
+  },
+  {
+    id: 'orange',
+    tabLabel: 'Orange',
+    headerTitle: 'Paiement Orange Money',
+    brandName: 'Orange Money',
+    phone: orangePhone,
+    phoneFormatted: formatCiPhone(orangePhone),
+    badgeText: 'Code USSD : #144# • Transfert / Guichet',
+    steps: [
+      { before: "Ouvrez l'application ", strong: 'Orange Money', after: ' ou composez le #144#.' },
+      { before: 'Effectuez un transfert vers le ', strong: `+225 ${formatCiPhone(orangePhone)}`, after: ' du montant affiché.' },
+      { before: 'Envoyez la confirmation sur ', strong: 'WhatsApp', after: ' ou présentez le reçu au comptoir Super U.' },
+    ],
+  },
+  {
+    id: 'mtn',
+    tabLabel: 'MTN',
+    headerTitle: 'Paiement MTN MoMo',
+    brandName: 'MTN Mobile Money',
+    phone: whatsappPhone,
+    phoneFormatted: formatCiPhone(whatsappPhone),
+    badgeText: 'Code USSD : *133# • Transfert / Guichet',
+    steps: [
+      { before: "Ouvrez l'application ", strong: 'MTN MoMo', after: ' ou composez le *133#.' },
+      { before: 'Transférez le montant au ', strong: `+225 ${formatCiPhone(whatsappPhone)}`, after: '.' },
+      { before: 'Partagez votre confirmation sur ', strong: 'WhatsApp', after: ' pour validation immédiate.' },
+    ],
+  },
+  {
+    id: 'djamo',
+    tabLabel: 'Djamo',
+    headerTitle: 'Paiement Djamo',
+    brandName: 'Djamo',
+    phone: whatsappPhone,
+    phoneFormatted: formatCiPhone(whatsappPhone),
+    badgeText: 'Transfert Djamo / Interopérabilité & Visa',
+    steps: [
+      { before: "Ouvrez l'application ", strong: 'Djamo', after: ' sur votre téléphone.' },
+      { before: 'Choisissez ', strong: "Envoyer de l'argent", after: ` (Djamo ou vers Wave) au +225 ${formatCiPhone(whatsappPhone)}.` },
+      { before: 'Confirmez votre règlement sur ', strong: 'WhatsApp', after: ' (carte Visa Djamo également acceptée en boutique).' },
+    ],
+  },
+  {
+    id: 'push',
+    tabLabel: 'Push',
+    headerTitle: 'Paiement Push',
+    brandName: 'Push CI',
+    phone: whatsappPhone,
+    phoneFormatted: formatCiPhone(whatsappPhone),
+    badgeText: 'Code USSD : *755# • Transfert & Visa Push',
+    steps: [
+      { before: "Ouvrez l'application ", strong: 'Push CI', after: ' ou composez le *755#.' },
+      { before: 'Effectuez le transfert vers le ', strong: `+225 ${formatCiPhone(whatsappPhone)}`, after: ' pour le montant indiqué.' },
+      { before: 'Envoyez la capture sur ', strong: 'WhatsApp', after: ' pour validation de votre prestation.' },
+    ],
+  },
+];
+
+const defaultAmountFormatted = wavePayment.defaultAmount.toLocaleString('fr-FR');
 ---
 
-<dialog id="wave-modal" class="wave-dialog" aria-labelledby="wave-modal-title">
+<dialog
+  id="wave-modal"
+  class="wave-dialog"
+  closedby="any"
+  aria-labelledby="wave-modal-title"
+  data-active-method="wave"
+  data-wave-phone={wavePhone}
+  data-orange-phone={orangePhone}
+  data-whatsapp={whatsappPhone}
+  data-default-amount={wavePayment.defaultAmount}
+>
   <div class="wave-modal-wrapper">
-    <!-- Header Wave Blue -->
+    <!-- Dynamic Brand Header -->
     <div class="wave-header">
       <div class="wave-brand">
-        <div class="wave-penguin-icon">
-          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="48" height="48" rx="14" fill="#0086E5"/>
-            <!-- Penguin Body -->
-            <ellipse cx="24" cy="26" rx="15" ry="17" fill="#111827"/>
-            <!-- White Belly -->
-            <ellipse cx="24" cy="28" rx="9" ry="13" fill="#FFFFFF"/>
-            <!-- Eyes -->
-            <circle cx="20" cy="19" r="2.2" fill="#FFFFFF"/>
-            <circle cx="28" cy="19" r="2.2" fill="#FFFFFF"/>
-            <circle cx="20" cy="19" r="1.1" fill="#111827"/>
-            <circle cx="28" cy="19" r="1.1" fill="#111827"/>
-            <!-- Beak -->
-            <polygon points="21,22 27,22 24,26" fill="#F59E0B"/>
-            <!-- Feet -->
-            <ellipse cx="19" cy="42" rx="3.5" ry="1.5" fill="#F59E0B"/>
-            <ellipse cx="29" cy="42" rx="3.5" ry="1.5" fill="#F59E0B"/>
-          </svg>
+        <div class="wave-penguin-icon" aria-hidden="true">
+          {paymentMethods.map((method) => (
+            <span class="header-logo-item" data-logo-for={method.id} hidden={method.id !== 'wave'}>
+              <PaymentLogo provider={method.id} size={44} className="modal-header-brand-logo" />
+            </span>
+          ))}
         </div>
         <div class="wave-header-text">
-          <h3 id="wave-modal-title" class="wave-title">Paiement Wave</h3>
+          <h1 id="wave-modal-title" class="wave-title">Paiement Wave</h1>
           <p class="wave-subtitle">
             <span data-admin-bind="tradeName">{business.name}</span>
             <span class="dot-sep">•</span>
@@ -36,7 +136,7 @@ const { wavePayment, business } = defaultSiteData;
           </p>
         </div>
       </div>
-      <button type="button" id="close-wave-btn" class="wave-close-btn" aria-label="Fermer la fenêtre Wave">
+      <button type="button" id="close-wave-btn" class="wave-close-btn" aria-label="Fermer la fenêtre de paiement">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -44,30 +144,49 @@ const { wavePayment, business } = defaultSiteData;
       </button>
     </div>
 
-    <!-- Modal Content -->
+    <!-- Horizontal Payment Mode Menu at Top of Modal -->
+    <div class="payment-tabs-bar" role="tablist" aria-label="Choisir un mode de paiement">
+      {paymentMethods.map((method, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`pay-tab-${method.id}`}
+          class="payment-tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          tabindex={idx === 0 ? 0 : -1}
+          data-method={method.id}
+        >
+          <PaymentLogo provider={method.id} size={20} className="tab-provider-logo" />
+          <span class="payment-tab-label">{method.tabLabel}</span>
+        </button>
+      ))}
+    </div>
+
+    <!-- Modal Scrollable Content -->
     <div class="wave-body">
-      <!-- Amount Input Block -->
+      <!-- Shared Amount Input Block -->
       <div class="amount-field-container">
         <label for="wave-amount-input" class="amount-label">Montant à payer (FCFA)</label>
         <div class="amount-input-box">
-          <input 
-            type="number" 
-            id="wave-amount-input" 
-            class="amount-input" 
-            value={wavePayment.defaultAmount} 
-            min="100" 
-            step="500" 
+          <input
+            type="number"
+            id="wave-amount-input"
+            class="amount-input"
+            value={wavePayment.defaultAmount}
+            min="100"
+            step="50"
+            inputmode="numeric"
             placeholder="Ex: 10000"
           />
           <span class="currency-tag">FCFA</span>
         </div>
       </div>
 
-      <!-- Quick Preset Pills -->
-      <div class="presets-row" role="radiogroup" aria-label="Montants prédéfinis">
+      <!-- Shared Quick Preset Pills -->
+      <div class="presets-row" role="group" aria-label="Montants prédéfinis">
         {wavePayment.presetAmounts.map((amt) => (
-          <button 
-            type="button" 
+          <button
+            type="button"
             class={`preset-pill ${amt === wavePayment.defaultAmount ? 'active' : ''}`}
             data-amount={amt}
           >
@@ -76,141 +195,279 @@ const { wavePayment, business } = defaultSiteData;
         ))}
       </div>
 
-      <!-- QR Code Wave Card -->
-      <div class="wave-qr-card">
-        <div class="qr-header-tag">
-          Payez avec 
-          <span class="wave-brand-word">wave</span>
+      <!-- Tab Panel 1: Wave -->
+      <div
+        id="pay-panel-wave"
+        class="payment-panel"
+        role="tabpanel"
+        aria-labelledby="pay-tab-wave"
+        data-panel-method="wave"
+      >
+        <div class="wave-qr-card">
+          <div class="qr-header-tag">
+            Payez avec
+            <PaymentLogo provider="wave" size={22} />
+            <span class="wave-brand-word">wave</span>
+          </div>
+
+          <div class="qr-code-box">
+            <svg id="wave-qr-svg" class="qr-vector" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="200" fill="#FFFFFF" />
+              <!-- Corner Finder 1 (Top Left) -->
+              <rect x="14" y="14" width="46" height="46" rx="6" fill="#000000" />
+              <rect x="20" y="20" width="34" height="34" rx="4" fill="#FFFFFF" />
+              <rect x="27" y="27" width="20" height="20" rx="3" fill="#000000" />
+              <!-- Corner Finder 2 (Top Right) -->
+              <rect x="140" y="14" width="46" height="46" rx="6" fill="#000000" />
+              <rect x="146" y="20" width="34" height="34" rx="4" fill="#FFFFFF" />
+              <rect x="153" y="27" width="20" height="20" rx="3" fill="#000000" />
+              <!-- Corner Finder 3 (Bottom Left) -->
+              <rect x="14" y="140" width="46" height="46" rx="6" fill="#000000" />
+              <rect x="20" y="146" width="34" height="34" rx="4" fill="#FFFFFF" />
+              <rect x="27" y="153" width="20" height="20" rx="3" fill="#000000" />
+              <!-- Alignment and QR matrix elements -->
+              <rect x="70" y="16" width="8" height="8" rx="1.5" fill="#000000" />
+              <rect x="86" y="16" width="16" height="8" rx="1.5" fill="#000000" />
+              <rect x="110" y="16" width="8" height="16" rx="1.5" fill="#000000" />
+              <rect x="70" y="32" width="16" height="8" rx="1.5" fill="#000000" />
+              <rect x="94" y="32" width="8" height="24" rx="1.5" fill="#000000" />
+              <rect x="118" y="24" width="14" height="14" rx="1.5" fill="#000000" />
+
+              <rect x="16" y="70" width="16" height="8" rx="1.5" fill="#000000" />
+              <rect x="40" y="70" width="8" height="16" rx="1.5" fill="#000000" />
+              <rect x="56" y="70" width="24" height="8" rx="1.5" fill="#000000" />
+              <rect x="88" y="64" width="24" height="8" rx="1.5" fill="#000000" />
+              <rect x="120" y="70" width="16" height="8" rx="1.5" fill="#000000" />
+              <rect x="144" y="70" width="24" height="16" rx="1.5" fill="#000000" />
+              <rect x="176" y="70" width="8" height="24" rx="1.5" fill="#000000" />
+
+              <!-- Center pattern -->
+              <rect x="68" y="86" width="16" height="16" rx="2" fill="#000000" />
+              <rect x="92" y="80" width="16" height="16" rx="2" fill="#12B9EE" />
+              <rect x="116" y="86" width="16" height="16" rx="2" fill="#000000" />
+              <rect x="80" y="110" width="40" height="8" rx="1.5" fill="#000000" />
+
+              <rect x="16" y="94" width="24" height="8" rx="1.5" fill="#000000" />
+              <rect x="16" y="110" width="8" height="20" rx="1.5" fill="#000000" />
+              <rect x="32" y="110" width="24" height="8" rx="1.5" fill="#000000" />
+              <rect x="136" y="94" width="32" height="8" rx="1.5" fill="#000000" />
+              <rect x="144" y="110" width="16" height="24" rx="1.5" fill="#000000" />
+              <rect x="168" y="118" width="16" height="8" rx="1.5" fill="#000000" />
+
+              <!-- Bottom elements -->
+              <rect x="70" y="136" width="16" height="16" rx="2" fill="#000000" />
+              <rect x="94" y="126" width="8" height="26" rx="1.5" fill="#000000" />
+              <rect x="110" y="144" width="24" height="8" rx="1.5" fill="#000000" />
+              <rect x="140" y="144" width="16" height="16" rx="2" fill="#000000" />
+              <rect x="164" y="144" width="20" height="8" rx="1.5" fill="#000000" />
+              <rect x="70" y="168" width="32" height="8" rx="1.5" fill="#000000" />
+              <rect x="110" y="160" width="16" height="24" rx="1.5" fill="#000000" />
+              <rect x="134" y="168" width="24" height="8" rx="1.5" fill="#000000" />
+              <rect x="166" y="160" width="18" height="18" rx="2" fill="#000000" />
+            </svg>
+          </div>
+
+          <div class="qr-amount-pill">
+            <span id="qr-live-amount" class="live-amount-text">{defaultAmountFormatted} FCFA</span>
+          </div>
+
+          <div class="qr-partners-text" id="wave-partners-text">
+            {paymentMethods[0].badgeText}
+          </div>
         </div>
 
-        <div class="qr-code-box">
-          <!-- Precise high quality SVG QR code graphic with dynamic elements -->
-          <svg id="wave-qr-svg" class="qr-vector" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="200" height="200" fill="#FFFFFF"/>
-            <!-- Corner Finder 1 (Top Left) -->
-            <rect x="14" y="14" width="46" height="46" rx="6" fill="#000000"/>
-            <rect x="20" y="20" width="34" height="34" rx="4" fill="#FFFFFF"/>
-            <rect x="27" y="27" width="20" height="20" rx="3" fill="#000000"/>
-            <!-- Corner Finder 2 (Top Right) -->
-            <rect x="140" y="14" width="46" height="46" rx="6" fill="#000000"/>
-            <rect x="146" y="20" width="34" height="34" rx="4" fill="#FFFFFF"/>
-            <rect x="153" y="27" width="20" height="20" rx="3" fill="#000000"/>
-            <!-- Corner Finder 3 (Bottom Left) -->
-            <rect x="14" y="140" width="46" height="46" rx="6" fill="#000000"/>
-            <rect x="20" y="146" width="34" height="34" rx="4" fill="#FFFFFF"/>
-            <rect x="27" y="153" width="20" height="20" rx="3" fill="#000000"/>
-            <!-- Alignment and QR matrix elements -->
-            <rect x="70" y="16" width="8" height="8" rx="1.5" fill="#000000"/>
-            <rect x="86" y="16" width="16" height="8" rx="1.5" fill="#000000"/>
-            <rect x="110" y="16" width="8" height="16" rx="1.5" fill="#000000"/>
-            <rect x="70" y="32" width="16" height="8" rx="1.5" fill="#000000"/>
-            <rect x="94" y="32" width="8" height="24" rx="1.5" fill="#000000"/>
-            <rect x="118" y="24" width="14" height="14" rx="1.5" fill="#000000"/>
-            
-            <rect x="16" y="70" width="16" height="8" rx="1.5" fill="#000000"/>
-            <rect x="40" y="70" width="8" height="16" rx="1.5" fill="#000000"/>
-            <rect x="56" y="70" width="24" height="8" rx="1.5" fill="#000000"/>
-            <rect x="88" y="64" width="24" height="8" rx="1.5" fill="#000000"/>
-            <rect x="120" y="70" width="16" height="8" rx="1.5" fill="#000000"/>
-            <rect x="144" y="70" width="24" height="16" rx="1.5" fill="#000000"/>
-            <rect x="176" y="70" width="8" height="24" rx="1.5" fill="#000000"/>
+        <ol class="wave-steps">
+          {paymentMethods[0].steps.map((step, sIdx) => (
+            <li class="wave-step">
+              <span class="step-num">{sIdx + 1}</span>
+              <span class="step-desc">
+                {step.before}<strong>{step.strong}</strong>{step.after}
+              </span>
+            </li>
+          ))}
+        </ol>
 
-            <!-- Center pattern -->
-            <rect x="68" y="86" width="16" height="16" rx="2" fill="#000000"/>
-            <rect x="92" y="80" width="16" height="16" rx="2" fill="#0086E5"/>
-            <rect x="116" y="86" width="16" height="16" rx="2" fill="#000000"/>
-            <rect x="80" y="110" width="40" height="8" rx="1.5" fill="#000000"/>
-            
-            <rect x="16" y="94" width="24" height="8" rx="1.5" fill="#000000"/>
-            <rect x="16" y="110" width="8" height="20" rx="1.5" fill="#000000"/>
-            <rect x="32" y="110" width="24" height="8" rx="1.5" fill="#000000"/>
-            <rect x="136" y="94" width="32" height="8" rx="1.5" fill="#000000"/>
-            <rect x="144" y="110" width="16" height="24" rx="1.5" fill="#000000"/>
-            <rect x="168" y="118" width="16" height="8" rx="1.5" fill="#000000"/>
+        <div class="wave-actions">
+          <a
+            href={`https://wave.com/pay/?phone=${wavePhone}&amount=${wavePayment.defaultAmount}`}
+            id="wave-open-mobile-btn"
+            class="btn-wave-main"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            Ouvrir dans Wave (Mobile)
+          </a>
 
-            <!-- Bottom elements -->
-            <rect x="70" y="136" width="16" height="16" rx="2" fill="#000000"/>
-            <rect x="94" y="126" width="8" height="26" rx="1.5" fill="#000000"/>
-            <rect x="110" y="144" width="24" height="8" rx="1.5" fill="#000000"/>
-            <rect x="140" y="144" width="16" height="16" rx="2" fill="#000000"/>
-            <rect x="164" y="144" width="20" height="8" rx="1.5" fill="#000000"/>
-            <rect x="70" y="168" width="32" height="8" rx="1.5" fill="#000000"/>
-            <rect x="110" y="160" width="16" height="24" rx="1.5" fill="#000000"/>
-            <rect x="134" y="168" width="24" height="8" rx="1.5" fill="#000000"/>
-            <rect x="166" y="160" width="18" height="18" rx="2" fill="#000000"/>
-          </svg>
-        </div>
-
-        <div class="qr-amount-pill">
-          <span id="qr-live-amount">10 000 FCFA</span>
-        </div>
-
-        <div class="qr-partners-text">
-          PARTENAIRES AGRÉÉS : {wavePayment.partnerBanks}
+          <button type="button" id="wave-copy-btn" class="btn-wave-copy">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copier lien
+          </button>
         </div>
       </div>
 
-      <!-- Instructions List (1, 2, 3) -->
-      <ol class="wave-steps">
-        <li class="wave-step">
-          <span class="step-num">1</span>
-          <span class="step-desc">Ouvrez l'application <strong>Wave Côte d'Ivoire</strong> sur votre smartphone.</span>
-        </li>
-        <li class="wave-step">
-          <span class="step-num">2</span>
-          <span class="step-desc">Appuyez sur <strong>Scanner</strong> et visez ce QR code.</span>
-        </li>
-        <li class="wave-step">
-          <span class="step-num">3</span>
-          <span class="step-desc">Validez le règlement pour <strong>Business Center Prestige Services</strong>.</span>
-        </li>
-      </ol>
-
-      <!-- Action Buttons -->
-      <div class="wave-actions">
-        <a 
-          href={`https://wave.com/pay/?phone=${wavePayment.merchantPhone}&amount=${wavePayment.defaultAmount}`} 
-          id="wave-open-mobile-btn" 
-          class="btn-wave-main" 
-          target="_blank" 
-          rel="noopener noreferrer"
+      <!-- Tab Panels 2..5: Orange, MTN, Djamo, Push -->
+      {paymentMethods.slice(1).map((method) => (
+        <div
+          id={`pay-panel-${method.id}`}
+          class="payment-panel"
+          role="tabpanel"
+          aria-labelledby={`pay-tab-${method.id}`}
+          data-panel-method={method.id}
+          hidden
         >
-          <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-          Ouvrir dans Wave (Mobile)
-        </a>
+          <div class={`method-transfer-card method-card--${method.id}`}>
+            <div class="qr-header-tag">
+              Payez avec
+              <PaymentLogo provider={method.id} size={24} />
+              <span class={`method-brand-word method-word--${method.id}`}>{method.brandName}</span>
+            </div>
 
-        <button type="button" id="wave-copy-btn" class="btn-wave-copy">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          Copier lien
-        </button>
-      </div>
+            <div class="merchant-number-box">
+              <span class="merchant-number-label">Numéro du guichet {method.tabLabel}</span>
+              <span class="merchant-number-value">+225 {method.phoneFormatted}</span>
+            </div>
+
+            <div class="qr-amount-pill method-amount-pill">
+              <span class="live-amount-text">{defaultAmountFormatted} FCFA</span>
+            </div>
+
+            <div class="method-ussd-chip">{method.badgeText}</div>
+          </div>
+
+          <ol class="wave-steps">
+            {method.steps.map((step, sIdx) => (
+              <li class="wave-step">
+                <span class="step-num">{sIdx + 1}</span>
+                <span class="step-desc">
+                  {step.before}<strong>{step.strong}</strong>{step.after}
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="wave-actions">
+            <a
+              href={`https://wa.me/225${whatsappPhone}?text=${encodeURIComponent(`Bonjour Business Center Prestige Services, je souhaite régler ${defaultAmountFormatted} FCFA par ${method.brandName}.`)}`}
+              class="btn-wave-main method-whatsapp-btn"
+              data-method-wa={method.id}
+              data-method-brand={method.brandName}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+              </svg>
+              Confirmer sur WhatsApp
+            </a>
+
+            <button
+              type="button"
+              class="btn-wave-copy copy-phone-btn"
+              data-copy-phone={method.phone}
+              data-method-label={method.brandName}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copier numéro
+            </button>
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 </dialog>
 
 <style>
-  /* Modal Base */
+  /* Modal Base & Scroll Containment */
   .wave-dialog {
+    --method-header-bg: linear-gradient(135deg, #0070c0 0%, #0086e5 100%);
+    --method-header-fg: #ffffff;
+    --method-accent: #0070c0;
+    --method-btn-bg: #0070c0;
+    --method-btn-hover: #005fa3;
+    --method-btn-fg: #ffffff;
+    --method-pill-bg: #e6f4fd;
+    --method-pill-fg: #005fa3;
+
     margin: auto;
     border: none;
     border-radius: 26px;
     padding: 0;
     background: transparent;
-    max-width: 440px;
-    width: 92%;
+    max-width: 480px;
+    width: 94%;
+    max-height: 92dvh;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 134, 229, 0.25);
     overflow: hidden;
+  }
+
+  .wave-dialog[data-active-method="orange"] {
+    --method-header-bg: linear-gradient(135deg, #b84300 0%, #d95600 100%);
+    --method-header-fg: #ffffff;
+    --method-accent: #d95600;
+    --method-btn-bg: #c84b00;
+    --method-btn-hover: #a83d00;
+    --method-btn-fg: #ffffff;
+    --method-pill-bg: #fff3e6;
+    --method-pill-fg: #b84300;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 121, 0, 0.25);
+  }
+
+  .wave-dialog[data-active-method="mtn"] {
+    --method-header-bg: linear-gradient(135deg, #f5c000 0%, #ffcc00 100%);
+    --method-header-fg: #111827;
+    --method-accent: #a17400;
+    --method-btn-bg: #ffcc00;
+    --method-btn-hover: #eab308;
+    --method-btn-fg: #111827;
+    --method-pill-bg: #fef9c3;
+    --method-pill-fg: #713f12;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 204, 0, 0.25);
+  }
+
+  .wave-dialog[data-active-method="djamo"] {
+    --method-header-bg: linear-gradient(135deg, #16171d 0%, #2a3fff 100%);
+    --method-header-fg: #ffffff;
+    --method-accent: #2a3fff;
+    --method-btn-bg: #2a3fff;
+    --method-btn-hover: #1e30d8;
+    --method-btn-fg: #ffffff;
+    --method-pill-bg: #eef2ff;
+    --method-pill-fg: #1e30d8;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(42, 63, 255, 0.25);
+  }
+
+  .wave-dialog[data-active-method="push"] {
+    --method-header-bg: linear-gradient(135deg, #16440c 0%, #2d7d18 100%);
+    --method-header-fg: #ffffff;
+    --method-accent: #256f12;
+    --method-btn-bg: #256f12;
+    --method-btn-hover: #1b560c;
+    --method-btn-fg: #ffffff;
+    --method-pill-bg: #ecfdf3;
+    --method-pill-fg: #1b560c;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(77, 175, 39, 0.25);
+  }
+
+  .wave-dialog:modal {
+    overscroll-behavior: contain;
   }
 
   .wave-dialog::backdrop {
     background: rgba(4, 11, 22, 0.78);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
   .wave-modal-wrapper {
@@ -220,45 +477,79 @@ const { wavePayment, business } = defaultSiteData;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    max-height: 92dvh;
   }
 
-  /* Header Wave */
+  /* Header */
   .wave-header {
-    background: #0086e5;
-    padding: 1.25rem 1.4rem;
+    background: var(--method-header-bg);
+    padding: 1.05rem 1.35rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: #ffffff;
+    gap: 0.75rem;
+    color: var(--method-header-fg);
+    flex-shrink: 0;
+    transition: background 0.22s ease, color 0.22s ease;
   }
 
   .wave-brand {
     display: flex;
     align-items: center;
     gap: 0.85rem;
+    flex: 1;
+    min-width: 0;
   }
 
   .wave-penguin-icon {
     width: 44px;
     height: 44px;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-logo-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-logo-item[hidden] {
+    display: none;
+  }
+
+  :global(.modal-header-brand-logo) {
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  .wave-header-text {
+    flex: 1;
+    min-width: 0;
   }
 
   .wave-title {
     font-family: var(--font-serif);
-    font-size: 1.35rem;
+    font-size: 1.28rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--method-header-fg);
     line-height: 1.15;
+    margin: 0;
   }
 
   .wave-subtitle {
-    font-size: 0.82rem;
-    color: rgba(255, 255, 255, 0.9);
-    margin-top: 0.15rem;
+    font-size: 0.76rem;
+    color: var(--method-header-fg);
+    opacity: 0.92;
+    margin-top: 0.2rem;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem;
+    column-gap: 0.35rem;
+    row-gap: 0.1rem;
+    line-height: 1.25;
   }
 
   .dot-sep {
@@ -269,12 +560,17 @@ const { wavePayment, business } = defaultSiteData;
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.22);
+    color: var(--method-header-fg);
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     transition: all 0.2s ease;
+  }
+
+  .wave-dialog[data-active-method="mtn"] .wave-close-btn {
+    background: rgba(17, 24, 39, 0.12);
   }
 
   .wave-close-btn:hover {
@@ -282,23 +578,91 @@ const { wavePayment, business } = defaultSiteData;
     transform: rotate(90deg);
   }
 
-  /* Body */
+  .wave-dialog[data-active-method="mtn"] .wave-close-btn:hover {
+    background: rgba(17, 24, 39, 0.22);
+  }
+
+  /* Horizontal Payment Mode Tabs at Top of Modal */
+  .payment-tabs-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.45rem 0.75rem 0;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+
+  .payment-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .payment-tab {
+    position: relative;
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.38rem;
+    padding: 0.55rem 0.65rem 0.68rem;
+    border-radius: 10px 10px 0 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #475569;
+    background: transparent;
+    white-space: nowrap;
+    transition: color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .payment-tab:hover {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.65);
+  }
+
+  .payment-tab:focus-visible {
+    outline: 2px solid var(--method-accent);
+    outline-offset: -2px;
+  }
+
+  .payment-tab[aria-selected="true"] {
+    color: #0f172a;
+    background: #ffffff;
+  }
+
+  /* Non-color indicator (WCAG 1.4.1 & Forced Colors support) */
+  .payment-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid var(--method-accent);
+  }
+
+  @media (forced-colors: active) {
+    .payment-tab[aria-selected="true"]::after {
+      border-block-end-color: CanvasText;
+    }
+  }
+
+  /* Scrollable Body */
   .wave-body {
-    padding: 1.4rem 1.4rem 1.6rem;
+    padding: 1.15rem 1.35rem 1.45rem;
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
+    gap: 1rem;
     background: #fafbfc;
+    overflow-y: auto;
   }
 
   .amount-field-container {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 
   .amount-label {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 700;
     color: #0f172a;
   }
@@ -307,44 +671,45 @@ const { wavePayment, business } = defaultSiteData;
     display: flex;
     align-items: center;
     background: #ffffff;
-    border: 1.5px solid #e2e8f0;
+    border: 1.5px solid #cbd5e1;
     border-radius: 12px;
-    padding: 0.45rem 1rem;
+    padding: 0.42rem 0.95rem;
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
-    transition: border-color 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .amount-input-box:focus-within {
-    border-color: #0086e5;
-    box-shadow: 0 0 0 3px rgba(0, 134, 229, 0.15);
+    border-color: var(--method-accent);
+    box-shadow: 0 0 0 3px rgba(0, 112, 192, 0.14);
   }
 
   .amount-input {
     flex: 1;
     border: none;
     outline: none;
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     font-weight: 800;
     color: #0f172a;
     background: transparent;
+    min-width: 0;
   }
 
   .currency-tag {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 700;
-    color: #64748b;
+    color: #475569;
   }
 
   /* Preset Pills */
   .presets-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.5rem;
+    gap: 0.48rem;
   }
 
   .preset-pill {
-    padding: 0.55rem 0.4rem;
-    font-size: 0.85rem;
+    padding: 0.5rem 0.4rem;
+    font-size: 0.84rem;
     font-weight: 700;
     border-radius: 10px;
     border: 1px solid #cbd5e1;
@@ -355,49 +720,74 @@ const { wavePayment, business } = defaultSiteData;
   }
 
   .preset-pill:hover {
-    border-color: #0086e5;
-    color: #0086e5;
+    border-color: var(--method-accent);
+    color: #0f172a;
   }
 
   .preset-pill.active {
-    background: #0086e5;
-    color: #ffffff;
-    border-color: #0086e5;
-    box-shadow: 0 4px 12px rgba(0, 134, 229, 0.3);
+    background: var(--method-btn-bg);
+    color: var(--method-btn-fg);
+    border-color: var(--method-btn-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
   }
 
-  /* QR Card */
-  .wave-qr-card {
+  /* Tab Panels */
+  .payment-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .payment-panel[hidden] {
+    display: none;
+  }
+
+  /* QR & Transfer Cards */
+  .wave-qr-card,
+  .method-transfer-card {
     background: #ffffff;
-    border: 1.5px solid #0086e5;
+    border: 1.5px solid var(--method-accent);
     border-radius: 18px;
-    padding: 1.2rem 1rem 0.9rem;
+    padding: 1.1rem 1rem 0.9rem;
     display: flex;
     flex-direction: column;
     align-items: center;
-    box-shadow: 0 6px 18px rgba(0, 134, 229, 0.08);
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
   }
 
   .qr-header-tag {
     font-size: 0.95rem;
-    color: #475569;
+    color: #334155;
     font-weight: 600;
     margin-bottom: 0.7rem;
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    justify-content: center;
+    gap: 0.45rem;
   }
 
   .wave-brand-word {
-    color: #0086e5;
+    color: #0070c0;
     font-weight: 800;
     letter-spacing: -0.02em;
     font-size: 1.15rem;
   }
 
+  .method-brand-word {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #0f172a;
+  }
+
+  .method-word--orange { color: #c84b00; }
+  .method-word--mtn { color: #713f12; }
+  .method-word--djamo { color: #1e30d8; }
+  .method-word--push { color: #1b560c; }
+
   .qr-code-box {
-    width: 170px;
-    height: 170px;
+    width: 164px;
+    height: 164px;
     background: #ffffff;
     padding: 6px;
     border-radius: 8px;
@@ -411,24 +801,53 @@ const { wavePayment, business } = defaultSiteData;
     height: 100%;
   }
 
+  .merchant-number-box {
+    width: 100%;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0.25rem 0;
+  }
+
+  .merchant-number-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+  }
+
+  .merchant-number-value {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
   .qr-amount-pill {
-    margin-top: 0.75rem;
-    background: #e6f4fd;
-    color: #0086e5;
+    margin-top: 0.7rem;
+    background: var(--method-pill-bg);
+    color: var(--method-pill-fg);
     border-radius: 9999px;
     padding: 0.35rem 1.2rem;
     font-weight: 800;
     font-size: 1.05rem;
     font-family: var(--font-serif);
-    box-shadow: 0 2px 6px rgba(0, 134, 229, 0.12);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   }
 
-  .qr-partners-text {
-    margin-top: 0.7rem;
-    font-size: 0.68rem;
+  .qr-partners-text,
+  .method-ussd-chip {
+    margin-top: 0.65rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    color: #94a3b8;
+    letter-spacing: 0.05em;
+    color: #475569;
     text-transform: uppercase;
   }
 
@@ -438,24 +857,24 @@ const { wavePayment, business } = defaultSiteData;
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
-    padding: 0.2rem 0;
+    padding: 0.1rem 0;
   }
 
   .wave-step {
     display: flex;
     align-items: flex-start;
-    gap: 0.7rem;
+    gap: 0.68rem;
     font-size: 0.84rem;
-    color: #475569;
-    line-height: 1.4;
+    color: #334155;
+    line-height: 1.42;
   }
 
   .step-num {
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    border: 1.5px solid #0086e5;
-    color: #0086e5;
+    border: 1.5px solid var(--method-accent);
+    color: var(--method-accent);
     font-size: 0.72rem;
     font-weight: 800;
     display: flex;
@@ -473,33 +892,29 @@ const { wavePayment, business } = defaultSiteData;
   .wave-actions {
     display: flex;
     gap: 0.75rem;
-    margin-top: 0.3rem;
+    margin-top: 0.15rem;
   }
 
   .btn-wave-main {
-    flex: 1.4;
-    background: #0086e5;
-    color: #ffffff;
+    flex: 1.45;
+    background: var(--method-btn-bg);
+    color: var(--method-btn-fg);
     font-weight: 700;
-    font-size: 0.92rem;
-    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    padding: 0.75rem 0.9rem;
     border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    box-shadow: 0 4px 14px rgba(0, 134, 229, 0.35);
+    gap: 0.45rem;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
     transition: all 0.2s ease;
+    text-align: center;
   }
 
   .btn-wave-main:hover {
-    background: #0077cc;
+    background: var(--method-btn-hover);
     transform: translateY(-2px);
-  }
-
-  .play-icon {
-    width: 18px;
-    height: 18px;
   }
 
   .btn-wave-copy {
@@ -507,41 +922,179 @@ const { wavePayment, business } = defaultSiteData;
     background: #ffffff;
     color: #0f172a;
     font-weight: 700;
-    font-size: 0.92rem;
-    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    padding: 0.75rem 0.85rem;
     border-radius: 12px;
     border: 1.5px solid #cbd5e1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
+    gap: 0.42rem;
     transition: all 0.2s ease;
   }
 
   .btn-wave-copy:hover {
-    border-color: #0086e5;
-    color: #0086e5;
+    border-color: var(--method-accent);
+    color: #0f172a;
     background: #f8fafc;
+  }
+
+  @media (max-width: 480px) {
+    .wave-actions {
+      flex-direction: column;
+    }
+    .payment-tab {
+      padding: 0.5rem 0.55rem 0.62rem;
+      font-size: 0.78rem;
+    }
   }
 </style>
 
 <script>
   function setupWaveModal() {
-    const dialog = document.getElementById('wave-modal') as HTMLDialogElement;
+    const dialog = document.getElementById('wave-modal') as HTMLDialogElement | null;
+    if (!dialog || dialog.dataset.bound === '1') return;
+    dialog.dataset.bound = '1';
+
     const closeBtn = document.getElementById('close-wave-btn');
-    const amountInput = document.getElementById('wave-amount-input') as HTMLInputElement;
-    const qrAmountText = document.getElementById('qr-live-amount');
-    const mobilePayBtn = document.getElementById('wave-open-mobile-btn') as HTMLAnchorElement;
+    const titleEl = document.getElementById('wave-modal-title');
+    const amountInput = document.getElementById('wave-amount-input') as HTMLInputElement | null;
+    const mobilePayBtn = document.getElementById('wave-open-mobile-btn') as HTMLAnchorElement | null;
     const copyBtn = document.getElementById('wave-copy-btn');
-    const presetBtns = document.querySelectorAll('.preset-pill');
+    const partnersEl = document.getElementById('wave-partners-text');
+    const presetBtns = Array.from(dialog.querySelectorAll<HTMLButtonElement>('.preset-pill'));
+    const tabBtns = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const tabPanels = Array.from(dialog.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    const headerLogos = Array.from(dialog.querySelectorAll<HTMLElement>('[data-logo-for]'));
+    const liveAmountEls = Array.from(dialog.querySelectorAll<HTMLElement>('.live-amount-text'));
+    const waLinks = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('[data-method-wa]'));
+    const copyPhoneBtns = Array.from(dialog.querySelectorAll<HTMLButtonElement>('.copy-phone-btn'));
 
-    if (!dialog) return;
+    const METHOD_TITLES: Record<string, string> = {
+      wave: 'Paiement Wave',
+      orange: 'Paiement Orange Money',
+      mtn: 'Paiement MTN MoMo',
+      djamo: 'Paiement Djamo',
+      push: 'Paiement Push',
+    };
 
-    // Open Wave Modal Trigger
-    document.querySelectorAll('.open-wave-modal-trigger').forEach(trigger => {
-      trigger.addEventListener('click', (e) => {
-        e.preventDefault();
+    let wavePhone = dialog.getAttribute('data-wave-phone') || '0544263245';
+    const whatsappPhone = dialog.getAttribute('data-whatsapp') || '0544263245';
+    const defaultAmount = parseInt(dialog.getAttribute('data-default-amount') || '10000', 10);
+
+    // Sync any admin overrides saved in localStorage
+    try {
+      const stored = localStorage.getItem('bcps_site_data');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.wavePhone) wavePhone = String(parsed.wavePhone).replace(/\s+/g, '');
+        if (parsed.waveBanks && partnersEl) {
+          partnersEl.textContent = `PARTENAIRES AGRÉÉS : ${parsed.waveBanks}`;
+        }
+        if (parsed.waveAmount) {
+          const parsedDefault = parseInt(String(parsed.waveAmount), 10);
+          if (parsedDefault > 0) updatePaymentAmount(parsedDefault, true);
+        }
+      }
+    } catch (_) {}
+
+    function selectPaymentMethod(methodId: string, focusTab = false) {
+      const targetTab = tabBtns.find((t) => t.getAttribute('data-method') === methodId) || tabBtns[0];
+      if (!targetTab) return;
+      const activeId = targetTab.getAttribute('data-method') || 'wave';
+
+      dialog.setAttribute('data-active-method', activeId);
+      if (titleEl && METHOD_TITLES[activeId]) {
+        titleEl.textContent = METHOD_TITLES[activeId];
+      }
+
+      tabBtns.forEach((tab) => {
+        const isSelected = tab === targetTab;
+        tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        tab.tabIndex = isSelected ? 0 : -1;
+      });
+
+      tabPanels.forEach((panel) => {
+        const matches = panel.getAttribute('data-panel-method') === activeId;
+        panel.hidden = !matches;
+      });
+
+      headerLogos.forEach((logoEl) => {
+        logoEl.hidden = logoEl.getAttribute('data-logo-for') !== activeId;
+      });
+
+      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (focusTab) targetTab.focus();
+    }
+
+    function updatePaymentAmount(rawAmount: number, syncInput = true) {
+      const safeAmount = Number.isFinite(rawAmount) && rawAmount > 0 ? Math.round(rawAmount) : 0;
+      const linkAmount = safeAmount > 0 ? safeAmount : defaultAmount;
+
+      if (syncInput && amountInput) {
+        amountInput.value = safeAmount > 0 ? safeAmount.toString() : '';
+      }
+
+      const formatted = `${linkAmount.toLocaleString('fr-FR')} FCFA`;
+      liveAmountEls.forEach((el) => {
+        el.textContent = formatted;
+      });
+
+      if (mobilePayBtn) {
+        mobilePayBtn.href = `https://wave.com/pay/?phone=${wavePhone}&amount=${linkAmount}`;
+      }
+
+      waLinks.forEach((link) => {
+        const brand = link.getAttribute('data-method-brand') || 'Mobile Money';
+        const msg = `Bonjour Business Center Prestige Services, je souhaite régler ${formatted} par ${brand}.`;
+        link.href = `https://wa.me/225${whatsappPhone}?text=${encodeURIComponent(msg)}`;
+      });
+
+      presetBtns.forEach((btn) => {
+        const btnAmt = parseInt(btn.getAttribute('data-amount') || '0', 10);
+        btn.classList.toggle('active', btnAmt === safeAmount);
+      });
+    }
+
+    // Event delegation for all modal triggers (including dynamic or Footer pills)
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as Element | null)?.closest('.open-wave-modal-trigger');
+      if (!trigger) return;
+      e.preventDefault();
+
+      const requestedMethod = trigger.getAttribute('data-payment-method') || 'wave';
+      const requestedAmount = trigger.getAttribute('data-amount');
+
+      selectPaymentMethod(requestedMethod, false);
+      if (requestedAmount) {
+        const parsedAmt = parseInt(requestedAmount, 10);
+        if (parsedAmt > 0) updatePaymentAmount(parsedAmt);
+      }
+
+      if (!dialog.open) {
         dialog.showModal();
+      }
+    });
+
+    // Horizontal tabs click & keyboard roving navigation (selection follows focus)
+    tabBtns.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        const method = tab.getAttribute('data-method') || 'wave';
+        selectPaymentMethod(method, false);
+      });
+
+      tab.addEventListener('keydown', (e) => {
+        let nextIndex: number | null = null;
+        if (e.key === 'ArrowRight') nextIndex = (index + 1) % tabBtns.length;
+        else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + tabBtns.length) % tabBtns.length;
+        else if (e.key === 'Home') nextIndex = 0;
+        else if (e.key === 'End') nextIndex = tabBtns.length - 1;
+
+        if (nextIndex !== null) {
+          e.preventDefault();
+          const nextMethod = tabBtns[nextIndex].getAttribute('data-method') || 'wave';
+          selectPaymentMethod(nextMethod, true);
+        }
       });
     });
 
@@ -550,57 +1103,39 @@ const { wavePayment, business } = defaultSiteData;
       dialog.close();
     });
 
-    // Backdrop click close
-    dialog.addEventListener('click', (e) => {
-      const rect = dialog.getBoundingClientRect();
-      const isInDialog = (
-        rect.top <= e.clientY &&
-        e.clientY <= rect.top + rect.height &&
-        rect.left <= e.clientX &&
-        e.clientX <= rect.left + rect.width
-      );
-      if (!isInDialog) {
-        dialog.close();
-      }
-    });
-
-    // Handle Amount Updates
-    function updateWaveAmount(amount: number) {
-      if (amountInput) amountInput.value = amount.toString();
-      if (qrAmountText) {
-        qrAmountText.textContent = `${amount.toLocaleString('fr-FR')} FCFA`;
-      }
-      if (mobilePayBtn) {
-        mobilePayBtn.href = `https://wave.com/pay/?phone=0544263245&amount=${amount}`;
-      }
-      
-      // Update preset pills active state
-      presetBtns.forEach(btn => {
-        const btnAmt = parseInt(btn.getAttribute('data-amount') || '0', 10);
-        if (btnAmt === amount) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
+    // Light-dismiss fallback when closedby="any" is unsupported
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = isOutside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutside(e)) dialog.close();
       });
     }
 
     amountInput?.addEventListener('input', (e) => {
-      const val = parseInt((e.target as HTMLInputElement).value || '0', 10);
-      updateWaveAmount(val);
+      const raw = (e.target as HTMLInputElement).value.trim();
+      const val = raw ? parseInt(raw, 10) : 0;
+      updatePaymentAmount(val, false);
     });
 
-    presetBtns.forEach(btn => {
+    presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const amt = parseInt(btn.getAttribute('data-amount') || '10000', 10);
-        updateWaveAmount(amt);
+        const amt = parseInt(btn.getAttribute('data-amount') || String(defaultAmount), 10);
+        updatePaymentAmount(amt, true);
       });
     });
 
     // Copy Wave Link
     copyBtn?.addEventListener('click', async () => {
-      const amt = amountInput ? amountInput.value : '10000';
-      const link = `https://wave.com/pay/?phone=0544263245&amount=${amt}`;
+      const raw = amountInput?.value.trim();
+      const amt = raw && parseInt(raw, 10) > 0 ? parseInt(raw, 10) : defaultAmount;
+      const link = `https://wave.com/pay/?phone=${wavePhone}&amount=${amt}`;
       try {
         await navigator.clipboard.writeText(link);
         if ((window as any).showToast) {
@@ -610,7 +1145,28 @@ const { wavePayment, business } = defaultSiteData;
         console.error('Clipboard copy failed', err);
       }
     });
+
+    // Copy Merchant Number for Orange, MTN, Djamo, Push
+    copyPhoneBtns.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const phone = btn.getAttribute('data-copy-phone') || whatsappPhone;
+        const label = btn.getAttribute('data-method-label') || 'Mobile Money';
+        try {
+          await navigator.clipboard.writeText(phone);
+          if ((window as any).showToast) {
+            (window as any).showToast(`Numéro ${label} (${phone}) copié !`, '📋');
+          }
+        } catch (err) {
+          console.error('Clipboard copy failed', err);
+        }
+      });
+    });
   }
 
-  document.addEventListener('DOMContentLoaded', setupWaveModal);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupWaveModal);
+  } else {
+    setupWaveModal();
+  }
+  document.addEventListener('astro:page-load', setupWaveModal);
 </script>

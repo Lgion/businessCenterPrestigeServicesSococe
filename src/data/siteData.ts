@@ -244,15 +244,16 @@ export const defaultSiteData: SiteData = {
     {
       id: "mobile-money",
       number: "05",
-      title: "Guichet Agréé Mobile Money & Transferts",
-      subtitle: "Dépôts, retraits et transferts d'argent sécurisés sans rupture de liquidité",
-      badge: "Zéro Rupture",
+      title: "Guichet Agréé Mobile Money, Transferts & Devises",
+      subtitle: "Dépôts, retraits, transferts et achat / conversion d'Euros (€) et Dollars ($) en FCFA",
+      badge: "Zéro Rupture • Devises",
       popularTag: "Guichet Express VIP",
       image: "/images/service-mobile-money.jpg",
       icon: "wallet",
       items: [
         "Wave Mobile Money : Dépôts et retraits express sécurisés via QR Code",
         "Orange Money & MTN MoMo : Dépôts, transferts régionaux et retraits instantanés",
+        "Achat & Conversion de Devises : Achat d'Euros (€) / Dollars ($) et conversion € / $ en Francs CFA",
         "Moov Money & Push : Toutes opérations financières et recharges de crédit",
         "Code Coupe-File VIP en ligne pour un passage prioritaire sans file d'attente au guichet",
         "Guichet climatisé, confidentiel et sécurisé au sein du Super U avec parking surveillé"

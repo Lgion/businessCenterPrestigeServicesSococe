@@ -1,7 +1,15 @@
 ---
 import { defaultSiteData } from '../data/siteData';
 import { getAssetPath } from '../utils/assets';
+import PaymentLogo from './PaymentLogo.astro';
 const { seasonalShowcase, business } = defaultSiteData;
+
+const seasonIconsMap: Record<string, string> = {
+  rentree: '🎒',
+  noel: '🎄',
+  mariages: '💍',
+  hightech: '⚡'
+};
 ---
 
 <section class="seasonal-section" id="saison">
@@ -19,15 +27,21 @@ const { seasonalShowcase, business } = defaultSiteData;
       </p>
 
       <!-- Season Tabs -->
-      <div class="season-tabs-row" role="tablist">
-        {seasonalShowcase.seasons.map((season, index) => (
+      <p class="season-tabs-hint">
+        <span class="hint-dot"></span>
+        Sélectionnez un moment phare ci-dessous pour afficher ses offres &amp; produits :
+      </p>
+      <div class="season-tabs-row" role="tablist" aria-label="Filtrer les offres par événement">
+        {seasonalShowcase.seasons.map((season) => (
           <button 
             type="button" 
             class={`season-tab-btn ${season.id === seasonalShowcase.activeSeasonId ? 'active' : ''}`}
             data-season-target={season.id}
             role="tab"
+            aria-selected={season.id === seasonalShowcase.activeSeasonId ? 'true' : 'false'}
+            aria-label={season.name}
           >
-            <span class="tab-label">{season.name}</span>
+            <span class="tab-label" aria-hidden="true">{seasonIconsMap[season.id] || '✨'}</span>
             <span class="tab-badge">{season.tag}</span>
           </button>
         ))}
@@ -54,6 +68,13 @@ const { seasonalShowcase, business } = defaultSiteData;
     </div>
 
     <!-- Products Showcase Cards -->
+    <div class="season-active-indicator" id="season-active-indicator">
+      <span>Catalogue affiché : <strong id="active-season-label">Rentrée Scolaire &amp; Bureautique</strong></span>
+      <div class="seasonal-carousel-controls">
+        <button type="button" class="seasonal-nav-btn" id="seasonal-prev-btn" aria-label="Produit précédent">‹</button>
+        <button type="button" class="seasonal-nav-btn" id="seasonal-next-btn" aria-label="Produit suivant">›</button>
+      </div>
+    </div>
     <div class="seasonal-products-grid" id="seasonal-products-container">
       {seasonalShowcase.products.map((product) => (
         <div class="product-card prestige-card" data-season={product.seasonId}>
@@ -75,11 +96,11 @@ const { seasonalShowcase, business } = defaultSiteData;
               <button 
                 type="button" 
                 class="prod-wave-trigger open-wave-modal-trigger"
+                data-payment-method="wave"
+                data-amount={product.price}
                 title="Payer directement ce produit par Wave"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
-                </svg>
+                <PaymentLogo provider="wave" size={16} />
                 Wave
               </button>
             </div>
@@ -128,25 +149,49 @@ const { seasonalShowcase, business } = defaultSiteData;
   }
 
   /* Season Tabs */
-  .season-tabs-row {
-    display: flex;
+  .season-tabs-hint {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    margin-top: 2rem;
+    gap: 0.45rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--gold-300);
+  }
+
+  .hint-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold-400);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
+    flex-shrink: 0;
+  }
+
+  .season-tabs-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    max-width: 960px;
+    margin: 0 auto;
   }
 
   .season-tab-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0.75rem 1.4rem;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.65rem 0.9rem;
     border-radius: var(--radius-md);
     background: rgba(14, 32, 60, 0.7);
     border: 1px solid rgba(212, 175, 55, 0.25);
     color: var(--ivory-muted);
     transition: all 0.25s ease;
+    text-align: center;
+    position: relative;
   }
 
   .season-tab-btn:hover {
@@ -156,22 +201,122 @@ const { seasonalShowcase, business } = defaultSiteData;
   }
 
   .season-tab-btn.active {
-    background: var(--navy-800);
-    border-color: var(--gold-500);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 20px rgba(212, 175, 55, 0.25);
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(18, 40, 76, 0.95) 100%);
+    border-color: var(--gold-400);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 18px rgba(212, 175, 55, 0.28);
     color: #ffffff;
     transform: translateY(-2px);
   }
 
+  .season-tab-btn.active::after {
+    content: '▼';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    color: var(--gold-400);
+    line-height: 1;
+  }
+
   .tab-label {
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-size: 2.15rem;
+    line-height: 1;
+    display: inline-block;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+    margin-bottom: 0.15rem;
   }
 
   .tab-badge {
-    font-size: 0.72rem;
+    font-size: 0.9rem;
+    color: var(--ivory);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .season-tab-btn.active .tab-badge {
+    color: var(--gold-300);
+  }
+
+  @media (max-width: 768px) {
+    .season-tabs-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .season-tab-btn {
+      padding: 0.55rem 0.5rem;
+      gap: 0.25rem;
+    }
+
+    .tab-label {
+      font-size: 1.75rem;
+    }
+
+    .tab-badge {
+      font-size: 0.78rem;
+    }
+
+    .season-tab-btn.active::after {
+      display: none;
+    }
+  }
+
+  .season-active-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.98rem;
+    color: #e8edf5;
+  }
+
+  .seasonal-carousel-controls {
+    display: flex;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .seasonal-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(14, 34, 64, 0.85);
+    border: 1.5px solid rgba(212, 175, 55, 0.4);
+    color: var(--gold-300);
+    font-size: 1.35rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .seasonal-nav-btn:hover {
+    background: var(--gold-gradient);
+    color: var(--navy-950);
+    border-color: #ffe082;
+  }
+
+  .season-active-indicator strong {
     color: var(--gold-400);
-    font-weight: 600;
+  }
+
+  .seasonal-products-grid.is-switching {
+    animation: seasonCardsFade 0.28s ease;
+  }
+
+  @keyframes seasonCardsFade {
+    from {
+      opacity: 0.35;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   /* Promo Banner */
@@ -200,15 +345,16 @@ const { seasonalShowcase, business } = defaultSiteData;
 
   .promo-title {
     font-weight: 800;
-    font-size: 1.05rem;
+    font-size: 1.16rem;
     color: #ffffff;
     display: block;
   }
 
   .promo-desc {
-    font-size: 0.85rem;
-    color: var(--ivory-muted);
-    margin-top: 0.15rem;
+    font-size: 1rem;
+    color: #eef2f7;
+    margin-top: 0.2rem;
+    line-height: 1.45;
   }
 
   .btn-sm {
@@ -221,26 +367,96 @@ const { seasonalShowcase, business } = defaultSiteData;
     .seasonal-promo-banner {
       flex-direction: column;
       align-items: flex-start;
-      gap: 1rem;
+      padding: 0.85rem 1rem;
+      gap: 0.7rem;
+      margin-bottom: 1.4rem;
+      border-radius: 14px;
+    }
+
+    .promo-tag-col {
+      gap: 0.6rem;
+      align-items: flex-start;
+    }
+
+    .promo-fire-icon {
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .promo-title {
+      font-size: 0.96rem;
+      line-height: 1.25;
+    }
+
+    .promo-desc {
+      font-size: 0.84rem;
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .seasonal-promo-banner .btn {
+      width: 100%;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.86rem;
     }
   }
 
-  /* Products Grid */
+  /* Products Horizontal Auto-Scroll Carousel */
   .seasonal-products-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.8rem;
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.5rem 0.25rem 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.3) transparent;
+  }
+
+  .seasonal-products-grid.is-auto-scrolling {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+
+  .seasonal-products-grid::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .seasonal-products-grid::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.35);
+    border-radius: 999px;
   }
 
   .product-card {
+    flex: 0 0 calc(33.333% - 0.85rem);
+    min-width: 280px;
+    max-width: 360px;
+    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     transition: all 0.3s ease;
   }
 
+  @media (max-width: 1024px) {
+    .product-card {
+      flex: 0 0 calc(50% - 0.65rem);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .product-card {
+      flex: 0 0 82%;
+      min-width: 255px;
+    }
+  }
+
   .product-card.hidden {
-    display: none;
+    display: none !important;
   }
 
   .product-media {
@@ -264,12 +480,12 @@ const { seasonalShowcase, business } = defaultSiteData;
     position: absolute;
     top: 0.8rem;
     left: 0.8rem;
-    background: rgba(5, 13, 26, 0.8);
+    background: rgba(5, 13, 26, 0.84);
     border: 1px solid var(--gold-500);
     color: var(--gold-300);
-    font-size: 0.72rem;
+    font-size: 0.82rem;
     font-weight: 700;
-    padding: 0.25rem 0.65rem;
+    padding: 0.28rem 0.7rem;
     border-radius: var(--radius-full);
     backdrop-filter: blur(8px);
   }
@@ -314,25 +530,25 @@ const { seasonalShowcase, business } = defaultSiteData;
   }
 
   .product-name {
-    font-size: 1.05rem;
+    font-size: 1.18rem;
     font-weight: 700;
     color: #ffffff;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.4rem;
     line-height: 1.3;
   }
 
   .product-desc {
-    font-size: 0.82rem;
-    color: var(--ivory-muted);
-    line-height: 1.45;
-    margin-bottom: 1.2rem;
+    font-size: 0.98rem;
+    color: #e5ebf3;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
     flex: 1;
   }
 
   .product-buy-btn {
     width: 100%;
-    padding: 0.65rem 1rem;
-    font-size: 0.86rem;
+    padding: 0.7rem 1rem;
+    font-size: 0.96rem;
   }
 </style>
 
@@ -342,21 +558,175 @@ const { seasonalShowcase, business } = defaultSiteData;
     const products = document.querySelectorAll('.product-card');
     const promoTitle = document.getElementById('banner-season-promo');
     const promoDesc = document.getElementById('banner-season-desc');
+    const activeLabel = document.getElementById('active-season-label');
+    const productsGrid = document.getElementById('seasonal-products-container') as HTMLElement | null;
+    const prevBtn = document.getElementById('seasonal-prev-btn');
+    const nextBtn = document.getElementById('seasonal-next-btn');
 
-    const seasonDataMap: Record<string, { promo: string; desc: string }> = {
+    function setupSeasonalAutoScroll(track: HTMLElement | null, speedPxPerSec = 36) {
+      if (!track) return;
+      if ((track as any)._autoScrollDestroy) {
+        (track as any)._autoScrollDestroy();
+      }
+
+      let rafId = 0;
+      let lastTime = 0;
+      let virtualScroll = track.scrollLeft;
+      let isHovered = false;
+      let isFocused = false;
+      let isTouching = false;
+      let manualPauseUntil = 0;
+      let endPauseUntil = 0;
+      let resetWaitUntil = 0;
+      let touchResumeTimer: number | null = null;
+      let destroyed = false;
+
+      const pauseFor = (ms: number) => {
+        manualPauseUntil = Math.max(manualPauseUntil, performance.now() + ms);
+      };
+
+      const isPaused = (now: number) =>
+        isHovered || isFocused || isTouching || now < manualPauseUntil || now < endPauseUntil || now < resetWaitUntil;
+
+      const syncScroll = () => {
+        virtualScroll = track.scrollLeft;
+      };
+
+      const onMouseEnter = () => {
+        isHovered = true;
+        track.classList.remove('is-auto-scrolling');
+      };
+      const onMouseLeave = () => {
+        isHovered = false;
+        syncScroll();
+      };
+      const onFocusIn = () => {
+        isFocused = true;
+        track.classList.remove('is-auto-scrolling');
+      };
+      const onFocusOut = (e: FocusEvent) => {
+        if (e.relatedTarget && track.contains(e.relatedTarget as Node)) return;
+        isFocused = false;
+        syncScroll();
+      };
+      const onTouchStart = () => {
+        isTouching = true;
+        if (touchResumeTimer) window.clearTimeout(touchResumeTimer);
+        track.classList.remove('is-auto-scrolling');
+      };
+      const onTouchEnd = () => {
+        if (touchResumeTimer) window.clearTimeout(touchResumeTimer);
+        touchResumeTimer = window.setTimeout(() => {
+          isTouching = false;
+          syncScroll();
+        }, 1800);
+      };
+
+      track.addEventListener('mouseenter', onMouseEnter);
+      track.addEventListener('mouseleave', onMouseLeave);
+      track.addEventListener('focusin', onFocusIn);
+      track.addEventListener('focusout', onFocusOut);
+      track.addEventListener('touchstart', onTouchStart, { passive: true });
+      track.addEventListener('touchend', onTouchEnd, { passive: true });
+      track.addEventListener('pointerdown', onTouchStart, { passive: true });
+      track.addEventListener('pointerup', onTouchEnd, { passive: true });
+
+      (track as any)._pauseAutoScroll = (ms = 1400) => {
+        track.classList.remove('is-auto-scrolling');
+        pauseFor(ms);
+      };
+      (track as any)._resetAutoScroll = () => {
+        virtualScroll = 0;
+        track.scrollLeft = 0;
+        pauseFor(600);
+      };
+
+      function tick(now: number) {
+        if (destroyed) return;
+        if (!lastTime) {
+          lastTime = now;
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        const dt = Math.min(now - lastTime, 50) / 1000;
+        lastTime = now;
+
+        const maxScroll = track!.scrollWidth - track!.clientWidth;
+        if (maxScroll > 4 && !isPaused(now)) {
+          if (!track!.classList.contains('is-auto-scrolling')) {
+            track!.classList.add('is-auto-scrolling');
+            virtualScroll = track!.scrollLeft;
+          }
+          virtualScroll += speedPxPerSec * dt;
+          if (virtualScroll >= maxScroll - 1) {
+            track!.scrollLeft = maxScroll;
+            virtualScroll = 0;
+            endPauseUntil = now + 1100;
+            window.setTimeout(() => {
+              if (!destroyed && !isHovered && !isFocused && !isTouching) {
+                track!.classList.remove('is-auto-scrolling');
+                track!.scrollTo({ left: 0, behavior: 'smooth' });
+                resetWaitUntil = performance.now() + 850;
+                virtualScroll = 0;
+              }
+            }, 950);
+          } else {
+            track!.scrollLeft = virtualScroll;
+          }
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+
+      (track as any)._autoScrollDestroy = () => {
+        destroyed = true;
+        cancelAnimationFrame(rafId);
+        if (touchResumeTimer) window.clearTimeout(touchResumeTimer);
+        track.removeEventListener('mouseenter', onMouseEnter);
+        track.removeEventListener('mouseleave', onMouseLeave);
+        track.removeEventListener('focusin', onFocusIn);
+        track.removeEventListener('focusout', onFocusOut);
+        track.removeEventListener('touchstart', onTouchStart);
+        track.removeEventListener('touchend', onTouchEnd);
+        track.removeEventListener('pointerdown', onTouchStart);
+        track.removeEventListener('pointerup', onTouchEnd);
+      };
+    }
+
+    function getProductCardWidth(): number {
+      const card = productsGrid?.querySelector('.product-card:not(.hidden)') as HTMLElement | null;
+      return card ? card.offsetWidth + 20 : 300;
+    }
+
+    prevBtn?.addEventListener('click', () => {
+      (productsGrid as any)?._pauseAutoScroll?.(1500);
+      productsGrid?.scrollBy({ left: -getProductCardWidth(), behavior: 'smooth' });
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      (productsGrid as any)?._pauseAutoScroll?.(1500);
+      productsGrid?.scrollBy({ left: getProductCardWidth(), behavior: 'smooth' });
+    });
+
+    const seasonDataMap: Record<string, { label: string; promo: string; desc: string }> = {
       'rentree': {
+        label: '🎒 Rentrée Scolaire & Bureautique',
         promo: '🎒 Spécial Rentrée Scolaire & Bureautique',
         desc: 'Packs de fournitures de qualité, sacs à dos confortables et photos d\'identité express remises en 5 minutes !'
       },
       'noel': {
+        label: '🎄 Fêtes de Fin d\'Année & Noël',
         promo: '🎄 Féerie des Fêtes & Coffrets Cadeaux',
         desc: 'Peluches géantes toutes douces, montres de collection et cadres photos personnalisés pour gâter vos proches.'
       },
       'mariages': {
+        label: '💍 Cérémonies & Mariages',
         promo: '💍 Formules Spéciales Cérémonies & Mariages',
         desc: 'Reportages photo & vidéo complets, retouches professionnelles et album livre prestige offert avec nos forfaits.'
       },
       'hightech': {
+        label: '⚡ Gaming & High-Tech Days',
         promo: '⚡ Gaming & Accessoires High-Tech Days',
         desc: 'Manettes officielles testées en boutique, câbles blindés et chargeurs ultra-rapides au meilleur tarif d\'Abidjan.'
       }
@@ -364,11 +734,9 @@ const { seasonalShowcase, business } = defaultSiteData;
 
     function filterSeason(seasonId: string) {
       tabs.forEach(t => {
-        if (t.getAttribute('data-season-target') === seasonId) {
-          t.classList.add('active');
-        } else {
-          t.classList.remove('active');
-        }
+        const isActive = t.getAttribute('data-season-target') === seasonId;
+        t.classList.toggle('active', isActive);
+        t.setAttribute('aria-selected', isActive ? 'true' : 'false');
       });
 
       products.forEach(p => {
@@ -380,9 +748,17 @@ const { seasonalShowcase, business } = defaultSiteData;
         }
       });
 
+      if (productsGrid) {
+        (productsGrid as any)._resetAutoScroll?.();
+        productsGrid.classList.remove('is-switching');
+        void productsGrid.offsetWidth;
+        productsGrid.classList.add('is-switching');
+      }
+
       if (seasonDataMap[seasonId]) {
         if (promoTitle) promoTitle.textContent = seasonDataMap[seasonId].promo;
         if (promoDesc) promoDesc.textContent = seasonDataMap[seasonId].desc;
+        if (activeLabel) activeLabel.textContent = seasonDataMap[seasonId].label;
       }
     }
 
@@ -393,9 +769,15 @@ const { seasonalShowcase, business } = defaultSiteData;
       });
     });
 
-    // Initial filter on default active season
+    // Initial filter on default active season & start horizontal auto-scroll
     filterSeason('rentree');
+    setupSeasonalAutoScroll(productsGrid, 36);
   }
 
-  document.addEventListener('DOMContentLoaded', setupSeasonTabs);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupSeasonTabs);
+  } else {
+    setupSeasonTabs();
+  }
+  document.addEventListener('astro:page-load', setupSeasonTabs);
 </script>

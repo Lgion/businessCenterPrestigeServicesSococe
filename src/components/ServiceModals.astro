@@ -1,5 +1,6 @@
 ---
 import { defaultSiteData } from '../data/siteData';
+import PaymentLogo from './PaymentLogo.astro';
 const { business } = defaultSiteData;
 const isFullAdmin = Astro.url.pathname.startsWith('/admin');
 ---
@@ -133,10 +134,8 @@ const isFullAdmin = Astro.url.pathname.startsWith('/admin');
 
     <!-- Modal Footer Actions -->
     <div class="service-modal-footer">
-      <button type="button" class="btn btn-wave open-wave-modal-trigger" data-amount="15000">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
-        </svg>
+      <button type="button" class="btn btn-wave open-wave-modal-trigger" data-payment-method="wave" data-amount="15000">
+        <PaymentLogo provider="wave" size={20} className="modal-wave-logo" />
         Régler un acompte Wave
       </button>
 
@@ -254,10 +253,8 @@ const isFullAdmin = Astro.url.pathname.startsWith('/admin');
 
     <!-- Modal Footer Actions -->
     <div class="service-modal-footer">
-      <button type="button" class="btn btn-wave open-wave-modal-trigger">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
-        </svg>
+      <button type="button" class="btn btn-wave open-wave-modal-trigger" data-payment-method="wave">
+        <PaymentLogo provider="wave" size={20} className="modal-wave-logo" />
         Régler ma réparation par Wave
       </button>
 
@@ -375,10 +372,8 @@ const isFullAdmin = Astro.url.pathname.startsWith('/admin');
 
     <!-- Modal Footer Actions -->
     <div class="service-modal-footer">
-      <button type="button" class="btn btn-wave open-wave-modal-trigger" data-amount="22000">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
-        </svg>
+      <button type="button" class="btn btn-wave open-wave-modal-trigger" data-payment-method="wave" data-amount="22000">
+        <PaymentLogo provider="wave" size={20} className="modal-wave-logo" />
         Payer par Wave
       </button>
 
@@ -496,10 +491,8 @@ const isFullAdmin = Astro.url.pathname.startsWith('/admin');
 
     <!-- Modal Footer Actions -->
     <div class="service-modal-footer">
-      <button type="button" class="btn btn-wave open-wave-modal-trigger">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
-        </svg>
+      <button type="button" class="btn btn-wave open-wave-modal-trigger" data-payment-method="wave">
+        <PaymentLogo provider="wave" size={20} className="modal-wave-logo" />
         Paiement Wave
       </button>
 
@@ -554,7 +547,8 @@ const isFullAdmin = Astro.url.pathname.startsWith('/admin');
             <li>Terminal officiel certifié Wave Côte d'Ivoire</li>
             <li>Reçu électronique immédiat sur votre application</li>
           </ul>
-          <button type="button" class="btn btn-wave open-wave-modal-trigger w-100">
+          <button type="button" class="btn btn-wave open-wave-modal-trigger w-100" data-payment-method="wave">
+            <PaymentLogo provider="wave" size={20} className="modal-wave-logo" />
             Faire un paiement / transfert Wave
           </button>
         </div>
@@ -617,10 +611,8 @@ const isFullAdmin = Astro.url.pathname.startsWith('/admin');
 
     <!-- Modal Footer Actions -->
     <div class="service-modal-footer">
-      <button type="button" class="btn btn-wave open-wave-modal-trigger">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
-        </svg>
+      <button type="button" class="btn btn-wave open-wave-modal-trigger" data-payment-method="wave">
+        <PaymentLogo provider="wave" size={20} className="modal-wave-logo" />
         Paiement Wave Direct
       </button>
 

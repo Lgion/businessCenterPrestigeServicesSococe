@@ -1,0 +1,163 @@
+---
+import { getAssetPath } from '../utils/assets';
+
+interface Props {
+  provider: 'wave' | 'orange' | 'mtn' | 'djamo' | 'push';
+  size?: number;
+  className?: string;
+  decorative?: boolean;
+}
+
+const {
+  provider,
+  size = 20,
+  className = '',
+  decorative = true,
+} = Astro.props;
+
+const labels: Record<Props['provider'], string> = {
+  wave: 'Wave',
+  orange: 'Orange Money',
+  mtn: 'MTN MoMo',
+  djamo: 'Djamo',
+  push: 'Push',
+};
+
+const uid = `${provider}-${Math.random().toString(36).slice(2, 7)}`;
+const altText = decorative ? '' : labels[provider];
+---
+
+{provider === 'wave' && (
+  <img
+    src={getAssetPath('/images/wave.png')}
+    alt={altText}
+    aria-hidden={decorative ? 'true' : undefined}
+    width={size}
+    height={size}
+    class={`payment-logo payment-logo--wave ${className}`.trim()}
+    style={`width: ${size}px; height: ${size}px;`}
+    decoding="async"
+  />
+)}
+
+{provider === 'orange' && (
+  <svg
+    viewBox="0 0 48 48"
+    width={size}
+    height={size}
+    class={`payment-logo payment-logo--orange ${className}`.trim()}
+    style={`width: ${size}px; height: ${size}px;`}
+    aria-hidden={decorative ? 'true' : undefined}
+    role={decorative ? undefined : 'img'}
+    aria-label={decorative ? undefined : 'Orange Money'}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle cx="24" cy="24" r="23" fill="#FFFFFF" stroke="#FF7900" stroke-width="2" />
+    <g transform="translate(6.92 14.78) scale(0.155)">
+      <path
+        d="M90.154 11.052H24.335c-3.542 0-6.94 1.413-9.445 3.929a13.44 13.44 0 0 0-3.913 9.484c0 3.558 1.408 6.969 3.913 9.485a13.332 13.332 0 0 0 9.445 3.929h33.596L3.886 92.097a13.442 13.442 0 0 0-3.914 9.486c0 3.558 1.408 6.97 3.914 9.486a13.33 13.33 0 0 0 9.447 3.929c3.543 0 6.941-1.413 9.447-3.929l53.994-54.225v33.683c0 3.558 1.408 6.97 3.913 9.485a13.328 13.328 0 0 0 9.445 3.929c3.543 0 6.941-1.413 9.446-3.929a13.44 13.44 0 0 0 3.912-9.485V24.465c0-3.553-1.404-6.962-3.904-9.477a13.337 13.337 0 0 0-9.432-3.936Z"
+        fill="#111827"
+      />
+      <path
+        d="M130.236 103.948h65.79c3.542 0 6.94-1.413 9.445-3.929a13.44 13.44 0 0 0 3.913-9.484c0-3.558-1.408-6.969-3.913-9.485a13.328 13.328 0 0 0-9.445-3.929h-33.545l53.994-54.218a13.438 13.438 0 0 0 3.833-9.459 13.441 13.441 0 0 0-3.91-9.428 13.331 13.331 0 0 0-9.387-3.93 13.327 13.327 0 0 0-9.422 3.845l-53.995 54.225V24.465c0-3.557-1.407-6.969-3.913-9.484a13.326 13.326 0 0 0-9.445-3.929 13.329 13.329 0 0 0-9.446 3.929 13.44 13.44 0 0 0-3.912 9.484v66.062a13.48 13.48 0 0 0 1.014 5.136 13.412 13.412 0 0 0 2.896 4.354 13.343 13.343 0 0 0 9.448 3.931Z"
+        fill="#FF7900"
+      />
+    </g>
+  </svg>
+)}
+
+{provider === 'mtn' && (
+  <svg
+    viewBox="0 0 48 48"
+    width={size}
+    height={size}
+    class={`payment-logo payment-logo--mtn ${className}`.trim()}
+    style={`width: ${size}px; height: ${size}px;`}
+    aria-hidden={decorative ? 'true' : undefined}
+    role={decorative ? undefined : 'img'}
+    aria-label={decorative ? undefined : 'MTN MoMo'}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle cx="24" cy="24" r="23.5" fill="#FFCC00" />
+    <ellipse cx="24" cy="24" rx="18.5" ry="10.5" fill="none" stroke="#111111" stroke-width="2.4" />
+    <text
+      x="24"
+      y="28"
+      text-anchor="middle"
+      font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+      font-weight="900"
+      font-size="11.5"
+      letter-spacing="-0.3"
+      fill="#111111"
+    >
+      MTN
+    </text>
+  </svg>
+)}
+
+{provider === 'djamo' && (
+  <svg
+    viewBox="0 0 48 48"
+    width={size}
+    height={size}
+    class={`payment-logo payment-logo--djamo ${className}`.trim()}
+    style={`width: ${size}px; height: ${size}px;`}
+    aria-hidden={decorative ? 'true' : undefined}
+    role={decorative ? undefined : 'img'}
+    aria-label={decorative ? undefined : 'Djamo'}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle cx="24" cy="24" r="23" fill="#1C1B21" stroke="#4F5BFF" stroke-width="2" />
+    <text
+      x="24"
+      y="28.2"
+      text-anchor="middle"
+      font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+      font-weight="900"
+      font-style="italic"
+      font-size="12.5"
+      textLength="36"
+      lengthAdjust="spacingAndGlyphs"
+      fill="#FFFFFF"
+    >
+      djamo
+    </text>
+  </svg>
+)}
+
+{provider === 'push' && (
+  <svg
+    viewBox="0 0 48 48"
+    width={size}
+    height={size}
+    class={`payment-logo payment-logo--push ${className}`.trim()}
+    style={`width: ${size}px; height: ${size}px;`}
+    aria-hidden={decorative ? 'true' : undefined}
+    role={decorative ? undefined : 'img'}
+    aria-label={decorative ? undefined : 'Push'}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <defs>
+      <linearGradient id={`pushGrad-${uid}`} x1="0" y1="24" x2="48" y2="24" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E3406" />
+        <stop offset="100%" stop-color="#449E21" />
+      </linearGradient>
+    </defs>
+    <circle cx="24" cy="24" r="23" fill={`url(#pushGrad-${uid})`} stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+    <path
+      d="M14.5 10.5H27.5C32.4 10.5 35.5 13.4 35.5 18C35.5 22.6 32.4 25.5 27.5 25.5H19V37.5H14.5V18H19V21.5H27.2C29.8 21.5 31.2 20.1 31.2 18C31.2 15.9 29.8 14.5 27.2 14.5H14.5V10.5Z"
+      fill="#FFFFFF"
+    />
+  </svg>
+)}
+
+<style>
+  .payment-logo {
+    display: inline-block;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+  }
+  .payment-logo + span{color:white;}
+</style>
